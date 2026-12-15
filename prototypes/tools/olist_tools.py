@@ -73,6 +73,11 @@ class Tools:
         status = "entregue" if entregue else ("em_transito" if coletado else "aguardando_coleta")
         ultimo = p.order_delivered_carrier_date if coletado else p.order_approved_at
         horas = None if pd.isna(ultimo) else round((hoje - ultimo).total_seconds() / 3600)
+        # O dataset não tem eventos intermediários de rastreio. Sem evento real (ou simulado no
+        # caso de teste), o tempo desde a coleta NÃO é "rastreio parado": devolve null.
+        tem_evento = "ultimo_evento" in self.ctx.simulado
+        if coletado and not tem_evento:
+            horas = None
         return {
             "pedido_id": order_id,
             "primeiro_nome": self.ctx.simulado.get("primeiro_nome", "Cliente"),
@@ -82,7 +87,8 @@ class Tools:
             else p.order_estimated_delivery_date.date().isoformat(),
             "status": status,
             "ultimo_evento": self.ctx.simulado.get("ultimo_evento",
-                                                   "objeto em trânsito" if coletado else "pedido aprovado"),
+                                                   "sem eventos de rastreio disponíveis" if coletado
+                                                   else "pedido aprovado"),
             "horas_sem_atualizacao": horas,
             "uf_vendedor": p.seller_state, "uf_cliente": p.customer_state,
             "contatos_anteriores": self.ctx.contatos_anteriores,
