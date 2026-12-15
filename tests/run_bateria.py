@@ -31,6 +31,12 @@ def tools_do_agente(agente):
             for t in spec["tools"] if agente in t["agentes"]]
 
 
+def formato_saida(agente):
+    """Esquema JSON da resposta final (saída estruturada): a API só devolve JSON válido nesse formato."""
+    spec = json.loads((RAIZ / "specs" / "saidas-schema.json").read_text(encoding="utf-8"))
+    return {"type": "json_schema", "schema": spec[agente]}
+
+
 def mensagem_inicial(agente, c):
     if agente == "A1":
         return f"Hoje é {c['hoje'][:10]}. A varredura sinalizou o pedido {c['order_id']}. Analise e aja."
@@ -48,7 +54,7 @@ def rodar_caso(client, modelo, agente, c, dados, log):
     for _ in range(12):
         resp = client.messages.create(model=modelo, max_tokens=16000, system=system_prompt(agente),
                                       tools=tools_do_agente(agente), messages=msgs,
-                                      output_config={"effort": "medium"})
+                                      output_config={"effort": "medium", "format": formato_saida(agente)})
         log({"caso": c["id"], "evento": "resposta", "stop_reason": resp.stop_reason,
              "uso": {"entrada": resp.usage.input_tokens, "saida": resp.usage.output_tokens},
              "texto": "".join(b.text for b in resp.content if b.type == "text")})
@@ -56,6 +62,8 @@ def rodar_caso(client, modelo, agente, c, dados, log):
             return {"erro": "refusal"}
         if resp.stop_reason != "tool_use":
             texto = "".join(b.text for b in resp.content if b.type == "text")
+            if resp.stop_reason == "max_tokens":
+                return {"erro": "max_tokens", "texto": texto}
             m = re.search(r"\{.*\}", texto, re.S)
             try:
                 return json.loads(m.group(0)) if m else {"erro": "sem JSON", "texto": texto}

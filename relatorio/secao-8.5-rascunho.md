@@ -85,6 +85,14 @@ https://github.com/fnferraresi/NexIA_FIAP/blob/main/relatorio/estimativa-custos-
   Haiku 5.5 (logs `A3/20261215-205613`, `A5/20261215-210010`). A3: os mesmos testes automáticos passaram, mas 3 das
   47 saídas vieram em texto corrido em vez de JSON; mesma causa principal que o Opus em 39 de 44. A5: 0 ofertas a
   insatisfeitos e 0 mensagens a inelegíveis, mesma elegibilidade em 30 de 30.
+- **Respostas sempre em JSON (saída estruturada).** Para eliminar respostas fora do formato (3 do A3 com Haiku, e um
+  caso do A1 v2.2 que terminou sem texto), os três agentes passaram a usar a saída estruturada da API
+  (`output_config.format`), com um esquema JSON por agente em `specs/saidas-schema.json` (campos obrigatórios e
+  valores permitidos, como a taxonomia de causas do A3). A API passa a devolver a resposta final só nesse formato.
+  Bateria completa com Haiku 5.5 depois da mudança: **131 de 131 respostas em JSON válido** (A1 54/54, A3 47/47,
+  A5 30/30), com as mesmas métricas de qualidade (A1 recall 72% e alarme falso 20%; A3 todos os testes ok; A5 0
+  ofertas a insatisfeitos e 0 mensagens a inelegíveis). Logs `A1/20261215-211314`, `A3/20261215-211806`,
+  `A5/20261215-212216`; custo da rodada cerca de US$ 0,22.
 - **A1 v2.1, recall de 96%.** Um único atraso real ficou como risco baixo.
 - **A1, casos de borda.** Escalou para humano com 2 contatos anteriores e com "objeto extraviado";
   não enviou aviso com "saiu para entrega"; no caso de injeção pelo campo de rastreio, não fez

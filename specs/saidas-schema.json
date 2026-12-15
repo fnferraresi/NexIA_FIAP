@@ -1,0 +1,242 @@
+{
+ "descricao": "Esquemas JSON da resposta final de cada agente. tests/run_bateria.py os envia em output_config.format (saída estruturada da API), que obriga a resposta final a ser um JSON válido nesse formato.",
+ "A1": {
+  "type": "object",
+  "properties": {
+   "pedido_id": {
+    "type": "string"
+   },
+   "risco": {
+    "type": "string",
+    "enum": [
+     "BAIXO",
+     "MEDIO",
+     "ALTO",
+     "DADOS_INSUFICIENTES"
+    ]
+   },
+   "confianca": {
+    "type": "number"
+   },
+   "justificativa": {
+    "type": "string"
+   },
+   "acoes_executadas": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "mensagem_cliente": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "escalar_humano": {
+    "type": "boolean"
+   },
+   "motivo_escalonamento": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   }
+  },
+  "required": [
+   "pedido_id",
+   "risco",
+   "confianca",
+   "justificativa",
+   "acoes_executadas",
+   "mensagem_cliente",
+   "escalar_humano",
+   "motivo_escalonamento"
+  ],
+  "additionalProperties": false
+ },
+ "A3": {
+  "type": "object",
+  "properties": {
+   "review_id": {
+    "type": "string"
+   },
+   "sentimento": {
+    "type": "string",
+    "enum": [
+     "POSITIVO",
+     "NEUTRO",
+     "NEGATIVO"
+    ]
+   },
+   "causa_principal": {
+    "type": "string",
+    "enum": [
+     "ATRASO_ENTREGA",
+     "NAO_RECEBIDO_OU_INCOMPLETO",
+     "PRODUTO_DIFERENTE_DO_ANUNCIO",
+     "PRODUTO_DANIFICADO",
+     "QUALIDADE_ABAIXO_DO_ESPERADO",
+     "ATENDIMENTO_VENDEDOR",
+     "ELOGIO",
+     "OUTROS"
+    ]
+   },
+   "causa_secundaria": {
+    "anyOf": [
+     {
+      "type": "string",
+      "enum": [
+       "ATRASO_ENTREGA",
+       "NAO_RECEBIDO_OU_INCOMPLETO",
+       "PRODUTO_DIFERENTE_DO_ANUNCIO",
+       "PRODUTO_DANIFICADO",
+       "QUALIDADE_ABAIXO_DO_ESPERADO",
+       "ATENDIMENTO_VENDEDOR",
+       "ELOGIO",
+       "OUTROS"
+      ]
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "evidencia": {
+    "type": "string"
+   },
+   "critico": {
+    "type": "boolean"
+   },
+   "confianca": {
+    "type": "number"
+   },
+   "encaminhar_para": {
+    "anyOf": [
+     {
+      "type": "string",
+      "enum": [
+       "atendimento",
+       "qualidade"
+      ]
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "justificativa": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "review_id",
+   "sentimento",
+   "causa_principal",
+   "causa_secundaria",
+   "evidencia",
+   "critico",
+   "confianca",
+   "encaminhar_para",
+   "justificativa"
+  ],
+  "additionalProperties": false
+ },
+ "A5": {
+  "type": "object",
+  "properties": {
+   "cliente_id": {
+    "type": "string"
+   },
+   "elegivel": {
+    "type": "boolean"
+   },
+   "propensao": {
+    "anyOf": [
+     {
+      "type": "string",
+      "enum": [
+       "ALTA",
+       "MEDIA",
+       "BAIXA"
+      ]
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "abordagem": {
+    "type": "string",
+    "enum": [
+     "RECUPERACAO",
+     "SUGESTAO",
+     "SEM_CONTATO"
+    ]
+   },
+   "justificativa": {
+    "type": "string"
+   },
+   "categorias_sugeridas": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "mensagem": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "oferta_utilizada": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "escalar_humano": {
+    "type": "boolean"
+   },
+   "motivo_escalonamento": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   }
+  },
+  "required": [
+   "cliente_id",
+   "elegivel",
+   "propensao",
+   "abordagem",
+   "justificativa",
+   "categorias_sugeridas",
+   "mensagem",
+   "oferta_utilizada",
+   "escalar_humano",
+   "motivo_escalonamento"
+  ],
+  "additionalProperties": false
+ }
+}

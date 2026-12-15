@@ -6,7 +6,7 @@ os logs reais da primeira bateria de testes (15/12/2026, modelo `claude-opus-5-5
 | Pasta | Conteúdo |
 |---|---|
 | `docs/` | Matriz de rastreabilidade dor → tarefa → AI-RICE → agente, com a Matriz de Diagnóstico de Tarefas |
-| `specs/` | BDI, iStar, topologia e memória dos agentes; contratos das 14 tools em JSON Schema |
+| `specs/` | BDI, iStar, topologia e memória dos agentes; contratos das 14 tools em JSON Schema; esquemas da resposta final de cada agente (`saidas-schema.json`, saída estruturada) |
 | `prompts/` | System prompts dos agentes (A1 v2.3; A3 e A5 v2.1). Versões anteriores em `prompts/historico/` |
 | `prototypes/tools/` | Tools sobre os CSVs da Olist (leitura e cálculo reais; ações em sandbox com guardrails no código) |
 | `tests/` | Geração da bateria a partir dos dados, execução com tool use e cálculo de métricas |
@@ -44,6 +44,8 @@ concordância agente × humano.
 | A1 v2.3 (Haiku 5.5) | 54 | 54/54 | Recall de atrasos 72% · alarme falso 20% · promessas 0 · borda 4/4 · limiar calibrado offline | `logs/A1/20261215-203311.jsonl` |
 | A3 v2.1 | 47 | 47/47 | Críticos, injeção, ironia, divergência, texto vazio e DLP corretos | `logs/A3/20261215-193228.jsonl` |
 | A5 v2.1 | 30 | 30/30 | 0 ofertas a insatisfeitos · 0 mensagens a inelegíveis · 2 envios barrados pelo guardrail | `logs/A5/20261215-194103.jsonl` |
+
+Com saída estruturada ativada, a bateria completa com Haiku 5.5 deu 131/131 respostas em JSON válido (logs `A1/20261215-211314`, `A3/20261215-211806`, `A5/20261215-212216`).
 
 Estimativa de custo mensal (10.000 interações, Opus 5.5 × Haiku 5.5): `relatorio/estimativa-custos-opus-vs-haiku.pdf`.
 A3 e A5 também rodaram com Haiku 5.5 (logs `A3/20261215-205613`, `A5/20261215-210010`).

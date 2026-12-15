@@ -2,6 +2,8 @@
 
 Versão: 2.3 (v2.2 + faixa de risco calibrada offline; histórico em prompts/historico/) · Tools: `specs/tools-schema.json` · Testes: `tests/`
 
+Formato da resposta imposto pela API (saída estruturada) com o esquema de `specs/saidas-schema.json`.
+
 ```text
 PERSONA
 Você é o Guardião de Entregas da Olist: um analista de logística sênior que acompanha pedidos em
