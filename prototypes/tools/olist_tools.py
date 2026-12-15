@@ -22,6 +22,8 @@ ARQUIVOS = {
     "products": "olist_products_dataset.csv",
     "payments": "olist_order_payments_dataset.csv",
 }
+LIMIAR_MEDIO_DIAS = 8   # ver tests/calibracao_a1.json
+LIMIAR_ALTO_DIAS = 3
 DATAS = ["order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date",
          "order_delivered_customer_date", "order_estimated_delivery_date"]
 
@@ -114,11 +116,18 @@ class Tools:
         prometida = datetime.fromisoformat(p["data_prometida"])
         dias = (self.ctx.hoje - compra).days
         previsao = max(compra + timedelta(days=r["p90"]), self.ctx.hoje + timedelta(days=3))
+        folga = (prometida - self.ctx.hoje).days
+        # Limiares calibrados offline por tests/calibrar_limiar_a1.py (24.676 pedidos históricos fora
+        # da bateria; validação: recall 74%, alarme falso 28,5% para MEDIO ou ALTO).
+        faixa = "ALTO" if folga <= LIMIAR_ALTO_DIAS else ("MEDIO" if folga <= LIMIAR_MEDIO_DIAS else "BAIXO")
         return {
             "dias_decorridos": dias, "p75_rota": r["p75"], "p90_rota": r["p90"],
             "acima_p75": bool(dias >= r["p75"]), "acima_p90": bool(dias >= r["p90"]),
             "horas_sem_atualizacao": p["horas_sem_atualizacao"],
-            "dias_ate_prometido": (prometida - self.ctx.hoje).days,
+            "dias_ate_prometido": folga,
+            "faixa_risco_calibrada": faixa,
+            "regra_faixa": f"ALTO se faltam <= {LIMIAR_ALTO_DIAS} dias para o prazo prometido; "
+                           f"MEDIO se <= {LIMIAR_MEDIO_DIAS}; BAIXO acima disso",
             "nova_previsao": previsao.date().isoformat(),
             "dias_alem_do_prometido": max(0, (previsao - prometida).days),
         }

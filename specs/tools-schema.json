@@ -44,7 +44,7 @@
       "agentes": ["A1"],
       "tipo": "calculo",
       "hitl": "nenhum",
-      "description": "Calcula sinais objetivos: dias decorridos vs. P75/P90, horas sem atualização, dias até o prazo prometido e previsão = max(compra + P90, hoje + 3). Não classifica o risco final: isso é decisão do agente.",
+      "description": "Calcula sinais objetivos: dias decorridos vs. P75/P90, horas sem atualização, dias até o prazo prometido e previsão = max(compra + P90, hoje + 3) e faixa_risco_calibrada (ALTO se faltam até 3 dias para o prazo prometido, MEDIO até 8, BAIXO acima; limiares de tests/calibracao_a1.json). A faixa é o ponto de partida; o risco final é decisão do agente.",
       "input_schema": {
         "type": "object",
         "properties": { "order_id": { "type": "string" } },

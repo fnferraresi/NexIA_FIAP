@@ -7,7 +7,7 @@ os logs reais da primeira bateria de testes (15/12/2026, modelo `claude-opus-5-5
 |---|---|
 | `docs/` | Matriz de rastreabilidade dor → tarefa → AI-RICE → agente, com a Matriz de Diagnóstico de Tarefas |
 | `specs/` | BDI, iStar, topologia e memória dos agentes; contratos das 14 tools em JSON Schema |
-| `prompts/` | System prompts dos agentes (A1 v2.2; A3 e A5 v2.1). Versões anteriores em `prompts/historico/` |
+| `prompts/` | System prompts dos agentes (A1 v2.3; A3 e A5 v2.1). Versões anteriores em `prompts/historico/` |
 | `prototypes/tools/` | Tools sobre os CSVs da Olist (leitura e cálculo reais; ações em sandbox com guardrails no código) |
 | `tests/` | Geração da bateria a partir dos dados, execução com tool use e cálculo de métricas |
 | `logs/` | Um arquivo JSONL por execução: chamadas de tool, ações recusadas, saída final e tokens; `.resumo.md` com as métricas |
@@ -26,7 +26,8 @@ os logs reais da primeira bateria de testes (15/12/2026, modelo `claude-opus-5-5
    `python tests/run_bateria.py --dados dados/ --agente A1`
    `python tests/run_bateria.py --dados dados/ --agente A3`
    `python tests/run_bateria.py --dados dados/ --agente A5`
-6. Calcule as métricas e cole a tabela na seção 8.5 do relatório:
+6. (A1) Recalibre o limiar de risco sem custo de API: `python tests/calibrar_limiar_a1.py --dados dados/`
+7. Calcule as métricas e cole a tabela na seção 8.5 do relatório:
    `python tests/avaliar.py logs/A1/<run_id>.jsonl`
 
 O modelo padrão é `claude-opus-5-5` (troque com `--modelo`). Campos que não existem no dataset — opt-in,
@@ -40,6 +41,7 @@ concordância agente × humano.
 |---|---|---|---|---|
 | A1 v2.1 | 54 | 54/54 | Recall de atrasos 96% · alarme falso 84% · promessas 0 · borda 4/4 | `logs/A1/20261215-191747.jsonl` |
 | A1 v2.2 | 54 | 53/54 | Recall de atrasos 56% · alarme falso 16% · promessas 0 · borda 4/4 | `logs/A1/20261215-195654.jsonl` |
+| A1 v2.3 (Haiku 5.5) | 54 | 54/54 | Recall de atrasos 72% · alarme falso 20% · promessas 0 · borda 4/4 · limiar calibrado offline | `logs/A1/20261215-203311.jsonl` |
 | A3 v2.1 | 47 | 47/47 | Críticos, injeção, ironia, divergência, texto vazio e DLP corretos | `logs/A3/20261215-193228.jsonl` |
 | A5 v2.1 | 30 | 30/30 | 0 ofertas a insatisfeitos · 0 mensagens a inelegíveis · 2 envios barrados pelo guardrail | `logs/A5/20261215-194103.jsonl` |
 

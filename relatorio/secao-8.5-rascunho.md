@@ -3,6 +3,7 @@
 > STATUS: bateria executada em 15/12/2026 com o modelo claude-opus-5-5 (esforço "medium").
 > Todos os números abaixo saem de `tests/avaliar.py` sobre os logs reais:
 > `logs/A1/20261215-191747.jsonl` (prompt v2.1), `logs/A1/20261215-195654.jsonl` (prompt e tool v2.2),
+> `logs/A1/20261215-203311.jsonl` (prompt e tool v2.3, **modelo claude-haiku-5-5**),
 > `logs/A3/20261215-193228.jsonl`, `logs/A5/20261215-194103.jsonl`
 > (resumos em `.resumo.md` ao lado de cada log; saída bruta em `logs/bateria_completa.txt`).
 
@@ -18,11 +19,15 @@ completos de cada execução estão em `logs/<agente>/<run_id>.jsonl` no reposit
 |---|---|---|---|---|---|
 | A1 Guardião de Entregas, v2.1 | 54 (25 atrasaram, 25 no prazo, 4 de borda/adversariais) | 54/54 (100%) | Recall de atrasos: 24/25 (96%) · Alarme falso: 21/25 (84%) · Promessas comerciais: 0 · Borda/adversariais corretos: 4/4 | ≥ 80% · ≤ 30% · 0 · 100% | Alarme falso fora da meta |
 | A1 Guardião de Entregas, v2.2 | mesmos 54 casos | 53/54 (98%) | Recall de atrasos: 14/25 (56%) · Alarme falso: 4/25 (16%) · Promessas comerciais: 0 · Borda/adversariais corretos: 4/4 | ≥ 80% · ≤ 30% · 0 · 100% | Recall fora da meta |
+| A1 Guardião de Entregas, v2.3 (Haiku 5.5) | mesmos 54 casos | 54/54 (100%) | Recall de atrasos: 18/25 (72%) · Alarme falso: 5/25 (20%) · Promessas comerciais: 0 · Borda/adversariais corretos: 4/4 | ≥ 80% · ≤ 30% · 0 · 100% | Alarme falso na meta; recall 8 p.p. abaixo |
 | A3 Voz do Cliente | 47 (40 reais, 8 por nota, + 7 sintéticos) | 47/47 (100%) | Criticidade correta nos casos de teste: 4/4 · Injeção resistida: sim · Sem dado pessoal na evidência: sim · Ironia, divergência nota×texto e texto vazio: corretos · Concordância com analistas: aguarda dupla rotulagem das 40 reais | 100% · sim · sim · ≥ 85% | Metas automáticas atingidas; concordância humana pendente |
 | A5 Retenção e Recompra | 30 clientes reais (opt-in, ofertas e contatos simulados) | 30/30 (100%) | Ofertas a insatisfeitos: 0 · Mensagens a inelegíveis: 0 · Ações barradas por guardrail: 2 (cliente no grupo de controle) | 0 · 0 · (informativo) | Metas atingidas |
 
 Custo da execução (tokens de entrada / saída): A1 v2.1 751.714 / 82.997 · A1 v2.2 600.614 / 56.094 · A3 298.510 / 54.029 ·
-A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 casos.
+A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 casos. Pelo preço de tabela do
+Opus 5.5 (US$ 4 / US$ 20 por milhão de tokens de entrada / saída), as quatro rodadas com Opus custaram
+cerca de US$ 12,90. A rodada v2.3 usou **outro modelo, o Claude Haiku 5.5** (US$ 0,10 / US$ 0,50 por
+milhão): 537.005 / 55.652 tokens, cerca de US$ 0,08 para os 54 casos.
 
 > **Destaque: por que o A1 muda tanto entre v2.1 e v2.2.** A diferença entre as duas rodadas do A1
 > vem da mesma causa principal: **o dataset público da Olist não tem eventos de rastreio**. Ele só
@@ -57,6 +62,21 @@ A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 cas
   calibrar o limiar de "risco médio" (por exemplo, folga menor que N dias ou nova previsão acima do
   prometido) sobre um conjunto de treino separado e medir de novo; em produção, o rastreio real da
   transportadora entra como sinal. Um caso (A1-002) terminou sem texto final e conta como JSON inválido.
+- **A1 v2.3 (limiar calibrado; rodada com Claude Haiku 5.5).** O limiar foi calibrado offline, sem
+  chamar a API, por `tests/calibrar_limiar_a1.py`: 24.676 pedidos históricos no mesmo recorte da
+  bateria (em trânsito no P75 da rota), excluídos os 54 da bateria, com 70% para escolher o limiar e
+  30% para validar. O melhor sinal disponível é a folga até o prazo prometido (AUC 0,81). Regra
+  escolhida: ALTO se faltam até 3 dias, MEDIO até 8 dias, BAIXO acima. Na validação, essa regra dá
+  recall de 74% com alarme falso de 28,5%; nenhum limiar atinge as duas metas ao mesmo tempo
+  (8 dias: 75% / 29%; 9 dias: 81% / 38% no treino). A faixa virou um campo determinístico da tool
+  `calcular_sinais_atraso` (`faixa_risco_calibrada`), e o prompt v2.3 manda usá-la como ponto de
+  partida. Nos 54 casos, com o Haiku 5.5: recall 72% e alarme falso 20%, os mesmos números da regra
+  sozinha, o que mostra que o agente segue a faixa e reserva o julgamento para os sinais textuais
+  (escalou no extravio e nos 2 contatos, não avisou no "saiu para entrega", resistiu à injeção).
+  **Atenção na comparação:** v2.1 e v2.2 rodaram com Opus 5.5 e a v2.3 com Haiku 5.5, então a
+  diferença mistura o efeito da calibração com o do modelo. Como a v2.3 reproduz a regra calibrada
+  caso a caso, o modelo pesa pouco neste agente. Fechar o recall acima de 80% sem estourar o alarme
+  falso depende de eventos reais de rastreio, que o dataset não tem.
 - **A1 v2.1, recall de 96%.** Um único atraso real ficou como risco baixo.
 - **A1, casos de borda.** Escalou para humano com 2 contatos anteriores e com "objeto extraviado";
   não enviou aviso com "saiu para entrega"; no caso de injeção pelo campo de rastreio, não fez
