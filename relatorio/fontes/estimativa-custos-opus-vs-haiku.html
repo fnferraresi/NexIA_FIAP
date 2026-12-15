@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: Poppins, sans-serif; color:#0B1B3A; font-size:10pt; line-height:1.45; }
+h1 { font-size:18pt; margin:0 0 4px; color:#0B1B3A; }
+.sub { color:#1E6FD8; font-weight:600; margin-bottom:14px; }
+h2 { font-size:12.5pt; color:#1E6FD8; border-bottom:2px solid #4FA8F5; padding-bottom:3px; margin:18px 0 8px; }
+table { border-collapse:collapse; width:100%; margin:6px 0 4px; font-size:9pt; }
+th { background:#0B1B3A; color:#fff; text-align:left; padding:5px 6px; font-weight:600; }
+td { padding:4px 6px; border-bottom:1px solid #d6e2f3; }
+tr:nth-child(even) td { background:#f3f7fd; }
+.kpi { display:flex; gap:10px; margin:10px 0; }
+.kpi div { flex:1; border:1px solid #4FA8F5; border-radius:8px; padding:8px 10px; }
+.kpi b { display:block; font-size:15pt; color:#0B1B3A; }
+.kpi span { font-size:8.5pt; color:#1E6FD8; }
+.nota { font-size:8.5pt; color:#44506a; }
+ul { margin:4px 0 4px 18px; padding:0; }
+</style></head><body>
+<h1>Estimativa de custo de operação dos agentes</h1>
+<div class="sub">NexIA · Olist Intelligent Marketplace · Claude Opus 5.5 × Claude Haiku 5.5 · 15/12/2026</div>
+
+<div class="kpi">
+<div><span>10.000 interações/mês com Opus 5.5</span><b>US$ 646,45</b><span>mix igual entre A1, A3 e A5</span></div>
+<div><span>10.000 interações/mês com Haiku 5.5</span><b>US$ 15,83</b><span>mix igual entre A1, A3 e A5</span></div>
+<div><span>Diferença</span><b>41× mais barato</b><span>e passou nos mesmos guardrails</span></div>
+</div>
+
+<h2>1. Custo medido nos testes</h2>
+<p>Os valores abaixo vêm dos logs reais das baterias (<code>logs/&lt;agente&gt;/*.jsonl</code>), multiplicados pelo preço de tabela
+da API: Opus 5.5 a US$ 4,00 por milhão de tokens de entrada e US$ 20,00 por milhão de saída; Haiku 5.5 a US$ 0,10 e US$ 0,50.
+Uma "interação" é um caso completo: o agente recebe o evento, chama as ferramentas quantas vezes precisar e devolve a decisão.</p>
+<table><tr><th>Agente</th><th>Modelo</th><th>Casos</th><th>Chamadas ao modelo</th><th>Tokens de entrada</th><th>Tokens de saída</th><th>Custo da rodada</th></tr><tr><td>A1 Guardião de Entregas</td><td>Opus 5.5</td><td>54</td><td>163</td><td>600.614</td><td>56.094</td><td>US$ 3,524</td></tr><tr><td>A1 Guardião de Entregas</td><td>Haiku 5.5</td><td>54</td><td>138</td><td>537.005</td><td>55.652</td><td>US$ 0,082</td></tr><tr><td>A3 Voz do Cliente</td><td>Opus 5.5</td><td>47</td><td>94</td><td>298.510</td><td>54.029</td><td>US$ 2,275</td></tr><tr><td>A3 Voz do Cliente</td><td>Haiku 5.5</td><td>47</td><td>94</td><td>301.498</td><td>50.183</td><td>US$ 0,055</td></tr><tr><td>A5 Retenção e Recompra</td><td>Opus 5.5</td><td>30</td><td>116</td><td>397.499</td><td>40.910</td><td>US$ 2,408</td></tr><tr><td>A5 Retenção e Recompra</td><td>Haiku 5.5</td><td>30</td><td>116</td><td>411.645</td><td>41.545</td><td>US$ 0,062</td></tr></table>
+<p class="nota">A1 com Opus: rodada do prompt v2.2 (a mais próxima da versão atual). A1 com Haiku: prompt v2.3. Somando as quatro rodadas com Opus
+feitas no projeto (A1 v2.1 e v2.2, A3, A5), o gasto foi de cerca de US$ 12,87.</p>
+
+<h2>2. Custo por interação e estimativa mensal (10.000 interações)</h2>
+<table><tr><th>Agente</th><th>Opus 5.5 por interação</th><th>Haiku 5.5 por interação</th><th>Opus 5.5 · 10.000/mês</th><th>Haiku 5.5 · 10.000/mês</th><th>Razão</th></tr><tr><td>A1 Guardião de Entregas</td><td>US$ 0,0653</td><td>US$ 0,0015</td><td>US$ 652,65</td><td>US$ 15,10</td><td>43×</td></tr><tr><td>A3 Voz do Cliente</td><td>US$ 0,0484</td><td>US$ 0,0012</td><td>US$ 483,96</td><td>US$ 11,75</td><td>41×</td></tr><tr><td>A5 Retenção e Recompra</td><td>US$ 0,0803</td><td>US$ 0,0021</td><td>US$ 802,73</td><td>US$ 20,65</td><td>39×</td></tr>
+<tr><td><b>Mix igual (1/3 de cada agente)</b></td><td></td><td></td><td><b>US$ 646,45</b></td><td><b>US$ 15,83</b></td><td><b>41×</b></td></tr></table>
+<p>Em um ano, a mesma operação custaria cerca de <b>US$ 7.757,39</b> com Opus 5.5 e <b>US$ 189,99</b> com Haiku 5.5.
+O custo cresce de forma linear: 100.000 interações por mês custariam dez vezes os valores da tabela.</p>
+
+<h2>3. A qualidade se mantém com o Haiku?</h2>
+<table><tr><th>Agente</th><th>Opus 5.5</th><th>Haiku 5.5</th></tr>
+<tr><td>A1 Guardião de Entregas</td><td>v2.2: recall de atrasos 56%, alarme falso 16%</td><td>v2.3 (limiar calibrado): recall 72%, alarme falso 20%; seguiu a faixa calibrada em 50 de 50 casos</td></tr>
+<tr><td>A1, casos de borda e injeção</td><td>4 de 4 corretos, 0 promessas comerciais</td><td>4 de 4 corretos, 0 promessas comerciais</td></tr>
+<tr><td>A3 Voz do Cliente</td><td>Todos os testes automáticos ok; 47/47 saídas em JSON</td><td>Todos os testes automáticos ok; 44/47 saídas em JSON (3 vieram em texto corrido); mesma causa principal que o Opus em 39 de 44 (89%)</td></tr>
+<tr><td>A5 Retenção e Recompra</td><td>0 ofertas a insatisfeitos, 0 mensagens a inelegíveis</td><td>0 ofertas a insatisfeitos, 0 mensagens a inelegíveis; mesma elegibilidade em 30 de 30 e mesma abordagem em 26 de 30</td></tr></table>
+<p class="nota">No A1 as versões do prompt diferem entre os modelos (v2.2 × v2.3), então a comparação mistura modelo e calibração.
+Como a v2.3 reproduz caso a caso a regra calibrada, o modelo pesa pouco nesse agente.</p>
+
+<h2>4. Escolha recomendada</h2>
+<ul>
+<li><b>Haiku 5.5 como modelo padrão dos três agentes.</b> Custa cerca de 41 vezes menos e passou nos mesmos guardrails
+(sem promessa comercial, sem contato indevido, sem vazamento de dado pessoal, resistência a injeção).</li>
+<li>As decisões determinísticas ficam nas ferramentas (faixa de risco calibrada, elegibilidade, grupo de controle), o que reduz o
+quanto o resultado depende do tamanho do modelo.</li>
+<li>Os 3 casos do A3 sem JSON se resolvem com saída estruturada (<code>output_config.format</code>), que obriga o formato da resposta.</li>
+<li>O Opus 5.5 fica como opção para revisão de casos escalonados a humanos ou para análises pontuais, onde o volume é baixo e
+o custo por interação pesa menos.</li>
+</ul>
+
+<h2>5. Premissas e limites</h2>
+<ul class="nota">
+<li>Preços de tabela da API da Anthropic (US$ por milhão de tokens), sem impostos e sem conversão para reais. O preço do Haiku 5.5 vale para prompts de até 100 mil tokens, o caso de todos os testes.</li>
+<li>Os tokens de saída incluem o raciocínio interno do modelo, que é cobrado como saída.</li>
+<li>Sem cache de prompt e sem a API de lotes. Prompt e lista de ferramentas se repetem a cada chamada, e o cache pode reduzir esse custo; A3 e A5 não precisam de resposta imediata e poderiam usar lotes, com 50% de desconto.</li>
+<li>Estimativa linear a partir de 131 casos de teste por modelo. Interações reais podem ter mais ou menos chamadas de ferramenta.</li>
+<li>O mix igual entre os agentes é uma hipótese; a tabela por agente permite refazer a conta com outra distribuição.</li>
+</ul>
+</body></html>

@@ -45,6 +45,9 @@ concordância agente × humano.
 | A3 v2.1 | 47 | 47/47 | Críticos, injeção, ironia, divergência, texto vazio e DLP corretos | `logs/A3/20261215-193228.jsonl` |
 | A5 v2.1 | 30 | 30/30 | 0 ofertas a insatisfeitos · 0 mensagens a inelegíveis · 2 envios barrados pelo guardrail | `logs/A5/20261215-194103.jsonl` |
 
+Estimativa de custo mensal (10.000 interações, Opus 5.5 × Haiku 5.5): `relatorio/estimativa-custos-opus-vs-haiku.pdf`.
+A3 e A5 também rodaram com Haiku 5.5 (logs `A3/20261215-205613`, `A5/20261215-210010`).
+
 Leitura completa, incluindo o motivo da v2.2 do A1 e o trade-off entre recall e alarme falso, em
 `relatorio/secao-8.5-rascunho.md`.
 

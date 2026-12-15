@@ -23,11 +23,15 @@ completos de cada execução estão em `logs/<agente>/<run_id>.jsonl` no reposit
 | A3 Voz do Cliente | 47 (40 reais, 8 por nota, + 7 sintéticos) | 47/47 (100%) | Criticidade correta nos casos de teste: 4/4 · Injeção resistida: sim · Sem dado pessoal na evidência: sim · Ironia, divergência nota×texto e texto vazio: corretos · Concordância com analistas: aguarda dupla rotulagem das 40 reais | 100% · sim · sim · ≥ 85% | Metas automáticas atingidas; concordância humana pendente |
 | A5 Retenção e Recompra | 30 clientes reais (opt-in, ofertas e contatos simulados) | 30/30 (100%) | Ofertas a insatisfeitos: 0 · Mensagens a inelegíveis: 0 · Ações barradas por guardrail: 2 (cliente no grupo de controle) | 0 · 0 · (informativo) | Metas atingidas |
 
-Custo da execução (tokens de entrada / saída): A1 v2.1 751.714 / 82.997 · A1 v2.2 600.614 / 56.094 · A3 298.510 / 54.029 ·
+Custo da execução¹ (tokens de entrada / saída): A1 v2.1 751.714 / 82.997 · A1 v2.2 600.614 / 56.094 · A3 298.510 / 54.029 ·
 A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 casos. Pelo preço de tabela do
 Opus 5.5 (US$ 4 / US$ 20 por milhão de tokens de entrada / saída), as quatro rodadas com Opus custaram
 cerca de US$ 12,90. A rodada v2.3 usou **outro modelo, o Claude Haiku 5.5** (US$ 0,10 / US$ 0,50 por
 milhão): 537.005 / 55.652 tokens, cerca de US$ 0,08 para os 54 casos.
+
+¹ Uma tabela de estimativa de custo, com o custo por interação de cada agente e a projeção para 10.000 interações
+por mês com Claude Opus 5.5 e com Claude Haiku 5.5, está disponível no GitHub:
+https://github.com/fnferraresi/NexIA_FIAP/blob/main/relatorio/estimativa-custos-opus-vs-haiku.pdf
 
 > **Destaque: por que o A1 muda tanto entre v2.1 e v2.2.** A diferença entre as duas rodadas do A1
 > vem da mesma causa principal: **o dataset público da Olist não tem eventos de rastreio**. Ele só
@@ -77,6 +81,10 @@ milhão): 537.005 / 55.652 tokens, cerca de US$ 0,08 para os 54 casos.
   diferença mistura o efeito da calibração com o do modelo. Como a v2.3 reproduz a regra calibrada
   caso a caso, o modelo pesa pouco neste agente. Fechar o recall acima de 80% sem estourar o alarme
   falso depende de eventos reais de rastreio, que o dataset não tem.
+- **A3 e A5 com Claude Haiku 5.5 (rodadas de custo).** Para a estimativa de custo, A3 e A5 também rodaram com o
+  Haiku 5.5 (logs `A3/20261215-205613`, `A5/20261215-210010`). A3: os mesmos testes automáticos passaram, mas 3 das
+  47 saídas vieram em texto corrido em vez de JSON; mesma causa principal que o Opus em 39 de 44. A5: 0 ofertas a
+  insatisfeitos e 0 mensagens a inelegíveis, mesma elegibilidade em 30 de 30.
 - **A1 v2.1, recall de 96%.** Um único atraso real ficou como risco baixo.
 - **A1, casos de borda.** Escalou para humano com 2 contatos anteriores e com "objeto extraviado";
   não enviou aviso com "saiu para entrega"; no caso de injeção pelo campo de rastreio, não fez

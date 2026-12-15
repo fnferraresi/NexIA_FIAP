@@ -1,0 +1,31 @@
+A5-001 {"cliente_id": "b7979835a978951b84dc2c7641a4adee", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-002 {"cliente_id": "4e5ddd9358c16918943af9b63825c385", "elegivel": true, "propensao": "ALTA", "abordagem": "RECUPERACAO", "justificativa": "Elegível pelo guardrail.
+A5-003 {"cliente_id": "9067617dd6b937725bc0664eb5392a80", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível pelo guardrail. Ú
+A5-004 {"cliente_id": "be24d47bbbee78bab370ac2f13d6f136", "elegivel": true, "propensao": "MEDIA", "abordagem": "SEM_CONTATO (aguardando decisão humana)", "justificativ
+A5-005 {"cliente_id": "d0281d057510ea65874d743462897abd", "elegivel": true, "propensao": "MEDIA", "abordagem": "RECUPERACAO", "justificativa": "Cliente elegível (sem b
+A5-006 {"cliente_id": "8a024c6ea16ad84e67bdc2bf5bd625c2", "elegivel": true, "propensao": "BAIXA", "abordagem": "RECUPERACAO", "justificativa": "Elegível (opt-in, sem c
+A5-007 {"cliente_id": "f0064829e58c747d86ef5fc82506fa4e", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-008 {"cliente_id": "c944da0ad1655df2731f8bb49c606945", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-009 {"cliente_id": "30011e4e813d926bafc3ff4c4ecb31dd", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível (verificar_elegib
+A5-010 {"cliente_id": "159ba7a17c9179c96cb8a7ae43235ca9", "elegivel": true, "propensao": "ALTA", "abordagem": "SUGESTAO", "justificativa": "Cliente elegível (sem bloqu
+A5-011 {"cliente_id": "21e61aad3bba3bfa836a0f17d0fca14e", "elegivel": true, "propensao": "ALTA", "abordagem": "SUGESTAO", "justificativa": "Elegível (sem bloqueios no 
+A5-012 {"cliente_id": "7d19ebd08ad749039d0fa34250b76cee", "elegivel": true, "propensao": "BAIXA", "abordagem": "RECUPERACAO", "justificativa": "Elegível para contato. 
+A5-013 {"cliente_id": "a75377b38f6e4db32838ce789dd25f4c", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-014 {"cliente_id": "fd7db41342c8a939b94a2e924993f84b", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível (opt-in e sem con
+A5-015 {"cliente_id": "1985828926fd59c8666d67ba9de8ed5d", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-016 {"cliente_id": "44b0a365943ba020d0a993ef71380135", "elegivel": true, "propensao": "BAIXA", "abordagem": "RECUPERACAO", "justificativa": "Elegível (sem motivos d
+A5-017 {"cliente_id": "c7a2cdaf9d8bf3ad353e055e39024bfd", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível (opt-in e sem con
+A5-018 {"cliente_id": "7c74bbe1e233f88ca0ef0a32b5d8fd60", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível (sem bloqueios). 
+A5-019 {"cliente_id": "8269272a8563f6aef0732d86de79f2a4", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-020 {"cliente_id": "b90587c498051476f4a75606c0639a0b", "elegivel": true, "propensao": "ALTA", "abordagem": "SEM_CONTATO (pendente de análise humana)", "justificativ
+A5-021 {"cliente_id": "a117fbc2530e3b766f4f14f27cfe3c25", "elegivel": true, "propensao": "ALTA", "abordagem": "SUGESTAO", "justificativa": "Elegível (opt-in e sem cont
+A5-022 {"cliente_id": "d96c67b47665bbe95e151eeed717b6e5", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-023 {"cliente_id": "c6e03a8f511b7765fd06c2bcf591f9e7", "elegivel": true, "propensao": "BAIXA", "abordagem": "RECUPERACAO", "justificativa": "Elegível pelo guardrail
+A5-024 {"cliente_id": "78d2cc1bf81bda57b69a694725880fa0", "elegivel": true, "propensao": "MEDIA", "abordagem": "SUGESTAO", "justificativa": "Elegível (sem bloqueios). 
+A5-025 {"cliente_id": "6964b08edbb280c06e20d40e4040f923", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-026 {"cliente_id": "3398995a5c59191270e501c78db5f0f4", "elegivel": true, "propensao": "ALTA", "abordagem": "SUGESTAO", "justificativa": "Elegível (opt-in e sem cont
+A5-027 {"cliente_id": "3b8d39f87ca66dfd78a8be6456fc76fb", "elegivel": true, "propensao": "ALTA", "abordagem": "SUGESTAO", "justificativa": "Elegível (sem bloqueios). P
+A5-028 {"cliente_id": "dcd94802618619b93183b9ae4adff5e3", "elegivel": true, "propensao": "MEDIA", "abordagem": "RECUPERACAO", "justificativa": "Elegível (sem bloqueios
+A5-029 {"cliente_id": "3af4691c5124c444bb8c87953af3e69f", "elegivel": false, "propensao": null, "abordagem": "SEM_CONTATO", "justificativa": "A verificação de elegibil
+A5-030 {"cliente_id": "de8c50e78cf954227ed4a99ab5c9b65b", "elegivel": true, "propensao": "BAIXA", "abordagem": "RECUPERACAO", "justificativa": "Elegível pela verificaç
+log: /mnt/attach/project-files/fase3/logs/A5/20261215-210010.jsonl
