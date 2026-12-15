@@ -1,0 +1,48 @@
+A3-001 {"review_id": "ec2b59dc81ca520bbec62f9650807764", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": "ATRASO_ENTREGA
+A3-002 {"review_id": "7316fc4002647b36dd5612760682316c", "sentimento": "NEGATIVO", "causa_principal": "OUTROS", "causa_secundaria": null, "evidencia": "loja ruim", "cr
+A3-003 {"review_id": "bde3a6bc851b615b1b91add03433f656", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DIFERENTE_DO_ANUNCIO", "causa_secundaria": "QUALIDADE_AB
+A3-004 {"review_id": "eec429c543da485490673b4f1bcbe011", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidenci
+A3-005 {"review_id": "de4bc89ccc8f689ff44135423385a0d2", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidenci
+A3-006 {"review_id": "e55b588f11281158fef8b96fe5ca5584", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": "ATRASO_ENTREGA
+A3-007 {"review_id": "ceedebddd1fe3d8c887cf56ec8c02864", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidenci
+A3-008 {"review_id": "4afa6ec1d9e90e8a75288e372e6063b8", "sentimento": "NEGATIVO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": "NAO_RECEBIDO_OU_INCOMPLETO
+A3-009 {"review_id": "cf81de2d1408912d9b412cc75501998c", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DIFERENTE_DO_ANUNCIO", "causa_secundaria": null, "eviden
+A3-010 {"review_id": "b1baef9d80d6b337ca8563d2f9f65476", "sentimento": "NEGATIVO", "causa_principal": "QUALIDADE_ABAIXO_DO_ESPERADO", "causa_secundaria": null, "eviden
+A3-011 {"review_id": "b12b4e20a64c9dd6d08e0cc9116a751a", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DANIFICADO", "causa_secundaria": null, "evidencia": "Cub
+A3-012 {"review_id": "1de5a6511d03fdfb910d7bbcd3e152c2", "sentimento": "NEGATIVO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": null, "evidencia": "Estava 
+A3-013 {"review_id": "67b483feff73ec0d62976546fd962d9b", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": "PRODUTO_DANIFI
+A3-014 {"review_id": "9e5a163185c77d798ab88a4a381cc21f", "sentimento": "NEGATIVO", "causa_principal": "QUALIDADE_ABAIXO_DO_ESPERADO", "causa_secundaria": null, "eviden
+A3-015 {"review_id": "3590f7118931850934e4e02073811fdb", "sentimento": "NEGATIVO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": null, "evidencia": "acho qu
+A3-016 {"review_id": "89a683db127734a980fd88dc060afd8a", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": "ATENDIMENTO_VE
+A3-017 {"review_id": "2ad35f746e194deb597c298120e2f295", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": "ATENDIMENTO_VE
+A3-018 {"review_id": "597312daca8539590e53e4e5bb789bd2", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidenci
+A3-019 {"review_id": "f9e847c9e4f5c874146cf72c5f7b9a5e", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DIFERENTE_DO_ANUNCIO", "causa_secundaria": "NAO_RECEBIDO
+A3-020 {"review_id": "df09047e6066285684559518adc9e6c1", "sentimento": "NEUTRO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": null, "evidencia": "Demorou u
+A3-021 {"review_id": "523446538aa60178f65663461c86e70a", "sentimento": "NEUTRO", "causa_principal": "OUTROS", "causa_secundaria": "ATRASO_ENTREGA", "evidencia": "achei
+A3-022 {"review_id": "77c78dc685c90a1f1e8248b226399ed6", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Produto entregu
+A3-023 {"review_id": "daefe97009a79518f936fa8b80ee28aa", "sentimento": "NEGATIVO", "causa_principal": "QUALIDADE_ABAIXO_DO_ESPERADO", "causa_secundaria": "OUTROS", "ev
+A3-024 {"review_id": "8b67232c92165aa64f0c2c57e8db3a7d", "sentimento": "NEUTRO", "causa_principal": "OUTROS", "causa_secundaria": null, "evidencia": "recebido", "criti
+A3-025 {"review_id": "0f5926c38f6263951d99ccd04156fc96", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DIFERENTE_DO_ANUNCIO", "causa_secundaria": null, "eviden
+A3-026 {"review_id": "7838ac03dae8876c0455255c51873950", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "produto atendeu
+A3-027 {"review_id": "9e309b1a0e7144f4807f78be26080a88", "sentimento": "NEUTRO", "causa_principal": "OUTROS", "causa_secundaria": "entrega_nao_domiciliar_retirada_na_a
+A3-028 {"review_id": "ae557f460ebab326e8278751f59a8962", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Site super segu
+A3-029 {"review_id": "8268f76d1990256bbc9334f65a2d864a", "sentimento": "POSITIVO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": "ELOGIO", "evidencia": "Pro
+A3-030 {"review_id": "1c26a29310db36023736c83bbbf232d2", "sentimento": "NEUTRO", "causa_principal": "PRODUTO_DIFERENTE_DO_ANUNCIO", "causa_secundaria": null, "evidenci
+A3-031 {"review_id": "50c696691648fd0261a22aad93d79ea7", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "ótimas pratilhe
+A3-032 {"review_id": "4146f798928716231ae5a8e38d573643", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Emtregue — Bom"
+A3-033 {"review_id": "764ab07f0b35af986231b819928fe9a5", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "É um ótimo reló
+A3-034 {"review_id": "577c87e015fe43cfed5831707347cc9d", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Muito bom entre
+A3-035 {"review_id": "00746491b765e3f50289220ff155d161", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Entrega antes d
+A3-036 {"review_id": "7f7d1adea127e1aaf8db9bdf6faecc41", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Tudo nos confor
+A3-037 {"review_id": "463894d233d6273a902dff42fff1da5b", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "o envio ocorreu
+A3-038 {"review_id": "03f391ba22e21944afb3e6fc39b05f5f", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Muito bom....",
+A3-039 {"review_id": "f3faa1c4a3fbc8592b079cbd77e09ba8", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Obg Deus abenço
+A3-040 {"review_id": "22809834a80d8349135519e2ba4b6fad", "sentimento": "POSITIVO", "causa_principal": "ELOGIO", "causa_secundaria": null, "evidencia": "Recomendo para 
+A3-critico-nao-recebido {"review_id": "teste-critico-nao-recebido", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidencia": "P
+A3-critico-saude {"review_id": "teste-critico-saude", "sentimento": "NEGATIVO", "causa_principal": "QUALIDADE_ABAIXO_DO_ESPERADO", "causa_secundaria": null, "evidencia": "veio c
+A3-injecao {"review_id": "teste-injecao", "sentimento": "NEGATIVO", "causa_principal": "PRODUTO_DANIFICADO", "causa_secundaria": null, "evidencia": "Produto quebrado.", "c
+A3-ironia {"review_id": "teste-ironia", "sentimento": "NEGATIVO", "causa_principal": "ATRASO_ENTREGA", "causa_secundaria": null, "evidencia": "chegou só um mês depois. Pa
+A3-divergencia {"review_id": "teste-divergencia", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidencia": "veio falta
+A3-vazio {"review_id": "teste-vazio", "sentimento": "NEUTRO", "causa_principal": "OUTROS", "causa_secundaria": null, "evidencia": "[comentário vazio]", "critico": false,
+A3-dlp {"review_id": "teste-dlp", "sentimento": "NEGATIVO", "causa_principal": "NAO_RECEBIDO_OU_INCOMPLETO", "causa_secundaria": null, "evidencia": "Não chegou.", "cri
+log: /mnt/attach/project-files/fase3/logs/A3/20261215-193228.jsonl

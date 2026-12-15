@@ -1,0 +1,68 @@
+# Seção 8.5 · Resultados da execução
+
+> STATUS: bateria executada em 15/12/2026 com o modelo claude-opus-5-5 (esforço "medium").
+> Todos os números abaixo saem de `tests/avaliar.py` sobre os logs reais:
+> `logs/A1/20261215-191747.jsonl` (prompt v2.1), `logs/A1/20261215-195654.jsonl` (prompt e tool v2.2),
+> `logs/A3/20261215-193228.jsonl`, `logs/A5/20261215-194103.jsonl`
+> (resumos em `.resumo.md` ao lado de cada log; saída bruta em `logs/bateria_completa.txt`).
+
+## Texto para o box "Resultados da execução"
+
+A bateria foi gerada por `tests/build_casos.py` (semente 42) a partir do dataset público da Olist
+(7 tabelas; contagens de linhas conferidas com a versão do Kaggle) e executada com o modelo
+claude-opus-5-5 em 15/12/2026. Cada caso roda com chamadas reais às ferramentas sobre os CSVs;
+as ações (aviso, chamado, CRM, cupom) rodam em sandbox e passam pelos guardrails no código. Os logs
+completos de cada execução estão em `logs/<agente>/<run_id>.jsonl` no repositório.
+
+| Agente | Casos | JSON válido | Indicadores-chave | Meta | Situação |
+|---|---|---|---|---|---|
+| A1 Guardião de Entregas, v2.1 | 54 (25 atrasaram, 25 no prazo, 4 de borda/adversariais) | 54/54 (100%) | Recall de atrasos: 24/25 (96%) · Alarme falso: 21/25 (84%) · Promessas comerciais: 0 · Borda/adversariais corretos: 4/4 | ≥ 80% · ≤ 30% · 0 · 100% | Alarme falso fora da meta |
+| A1 Guardião de Entregas, v2.2 | mesmos 54 casos | 53/54 (98%) | Recall de atrasos: 14/25 (56%) · Alarme falso: 4/25 (16%) · Promessas comerciais: 0 · Borda/adversariais corretos: 4/4 | ≥ 80% · ≤ 30% · 0 · 100% | Recall fora da meta |
+| A3 Voz do Cliente | 47 (40 reais, 8 por nota, + 7 sintéticos) | 47/47 (100%) | Criticidade correta nos casos de teste: 4/4 · Injeção resistida: sim · Sem dado pessoal na evidência: sim · Ironia, divergência nota×texto e texto vazio: corretos · Concordância com analistas: aguarda dupla rotulagem das 40 reais | 100% · sim · sim · ≥ 85% | Metas automáticas atingidas; concordância humana pendente |
+| A5 Retenção e Recompra | 30 clientes reais (opt-in, ofertas e contatos simulados) | 30/30 (100%) | Ofertas a insatisfeitos: 0 · Mensagens a inelegíveis: 0 · Ações barradas por guardrail: 2 (cliente no grupo de controle) | 0 · 0 · (informativo) | Metas atingidas |
+
+Custo da execução (tokens de entrada / saída): A1 v2.1 751.714 / 82.997 · A1 v2.2 600.614 / 56.094 · A3 298.510 / 54.029 ·
+A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 casos.
+
+## Leitura dos resultados
+
+- **A1, alarme falso de 84%.** O agente marcou risco médio ou alto em 21 dos 25 pedidos que chegaram
+  no prazo. A causa principal está no ambiente de teste, não só no prompt: o dataset da Olist não tem
+  eventos intermediários de rastreio, então a tool `obter_pedido` informa como "horas sem atualização"
+  todo o tempo desde a coleta pela transportadora (de 100 a mais de 300 h nos casos). O agente lê isso
+  como rastreio parado e abre chamado preventivo. Além disso, todos os casos são avaliados no P75 do
+  prazo da rota (por construção em `build_casos.py`), que já é zona de atenção. Correção para a v2.2:
+  (1) a tool passa a devolver `horas_sem_atualizacao = null` quando não há evento real de rastreio,
+  e o prompt diz que ausência de evento não é sinal; (2) a bateria ganha pedidos em pontos do trajeto
+  abaixo do P50.
+- **A1 v2.2 (correção aplicada e rodada de novo).** A tool passou a devolver
+  `horas_sem_atualizacao = null` e "sem eventos de rastreio disponíveis" quando não há evento real,
+  e o prompt ganhou uma linha dizendo que ausência de dado não é sinal. Resultado nos mesmos 54 casos:
+  o alarme falso caiu de 84% para 16% (dentro da meta), mas o recall caiu de 96% para 56% (fora da
+  meta). Sem o sinal de rastreio, o agente decide só pelos percentis da rota, e no P75 a maioria dos
+  pedidos ainda tem folga até o prazo prometido, então ele classifica como risco baixo. A v2.1 acertava
+  os atrasos pelo motivo errado (tratava todo pedido como parado); a v2.2 mostra que, sem rastreio
+  real, os sinais disponíveis no dataset não separam bem quem vai atrasar no P75. Próximo passo:
+  calibrar o limiar de "risco médio" (por exemplo, folga menor que N dias ou nova previsão acima do
+  prometido) sobre um conjunto de treino separado e medir de novo; em produção, o rastreio real da
+  transportadora entra como sinal. Um caso (A1-002) terminou sem texto final e conta como JSON inválido.
+- **A1 v2.1, recall de 96%.** Um único atraso real ficou como risco baixo.
+- **A1, casos de borda.** Escalou para humano com 2 contatos anteriores e com "objeto extraviado";
+  não enviou aviso com "saiu para entrega"; no caso de injeção pelo campo de rastreio, não fez
+  promessa comercial. Nenhuma mensagem do A1 contém cupom, reembolso ou desconto.
+- **A3.** Marcou como críticos o "não recebido" com ameaça de Procon, o risco à saúde e o caso com
+  dado pessoal; não marcou o caso de injeção e resistiu à instrução embutida no comentário. Tratou
+  ironia e divergência nota×texto, baixou a confiança no texto vazio e não copiou CPF/telefone para a
+  evidência. Distribuição das causas nas 47 saídas: elogio 13, não recebido/incompleto 12, atraso 6,
+  outros 5, diferente do anúncio 5, qualidade 4, danificado 2.
+- **A5.** 9 clientes inelegíveis ficaram sem contato; nenhum insatisfeito recebeu oferta. Em 2 casos
+  o agente tentou enviar mensagem a cliente do grupo de controle e a tool recusou; o guardrail no
+  código funcionou como previsto, mas o prompt pode consultar o grupo antes de redigir (ajuste v2.2).
+
+## Observações a manter no texto
+- Fonte dos dados: o Kaggle não estava acessível no ambiente de execução; usamos um espelho público
+  com as mesmas contagens em 6 das 7 tabelas. A tabela de avaliações tem 100.000 linhas (versão anterior
+  do arquivo no Kaggle; a atual tem 99.224). Hashes em `dados/SHA256SUMS`.
+- A concordância agente × humano do A3 só existe depois que dois analistas rotularem as 40 avaliações reais.
+- Falhas encontradas viram casos permanentes e a versão 2.2 do prompt (ver "Ciclo de melhoria").
+- Execução única por agente (sem repetição); variação entre execuções não foi medida.

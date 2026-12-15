@@ -1,0 +1,55 @@
+A1-001 {"pedido_id": "30ee51f86a9d676801e824efd4aad215", "risco": "ALTO", "confianca": 0.6, "justificativa": "O rastreio está parado há 312 h (13 dias) no evento genér
+A1-002 {"pedido_id": "f7ae7cbe3967049e8cf9103d84155c44", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está há 19 dias em trânsito. Isso é igual ao P
+A1-003 {"pedido_id": "985dbac2172bbf6b32bcca35da50d7a0", "risco": "ALTO", "confianca": 0.8, "justificativa": "Este foi o sinal mais forte: o rastreio está parado há 38
+A1-004 {"pedido_id": "faa3c806c150cf6f037882a8c4db259d", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está com 16 dias, exatamente no P75 da rota SP
+A1-005 {"pedido_id": "11bfb5214a47c5a12e3dab8cac01c304", "risco": "ALTO", "confianca": 0.85, "justificativa": "O pedido não tem atualização de rastreio há 378 h (cerca
+A1-006 {"pedido_id": "ce5420f8e3e7e46d19de72c08c690ffc", "risco": "ALTO", "confianca": 0.75, "justificativa": "O rastreio está sem atualização há 398 h (cerca de 16,6 
+A1-007 {"pedido_id": "68233f255c4f267082b2fc19f6449977", "risco": "ALTO", "confianca": 0.85, "justificativa": "O pedido saiu de SP para o RJ há 19 dias. Isso já atinge
+A1-008 {"pedido_id": "cdbe57b33f10dd54db2421744ab4a045", "risco": "ALTO", "confianca": 0.7, "justificativa": "O rastreio está sem atualização há 345 h (cerca de 14 dia
+A1-009 {"pedido_id": "7797e37c568b84182c813b9b2492b384", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está com 13 dias, exatamente no P75 da rota MG
+A1-010 {"pedido_id": "e80e2d3130b41e2f2771f7b558432ac9", "risco": "MEDIO", "confianca": 0.78, "justificativa": "O rastreio está parado há 216 h (9 dias) e o último eve
+A1-011 {"pedido_id": "af9ce0d4f36308fcf461b3f497c24bcb", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O pedido está com 9 dias decorridos, exatamente no P75 d
+A1-012 {"pedido_id": "f6dc214828640155295589cf7c2ed4e8", "risco": "ALTO", "confianca": 0.75, "justificativa": "O pedido tem 20 dias e já chegou ao P75 da rota PR→RJ (2
+A1-013 {"pedido_id": "ff1a5ab32e4131d647fa856bee2d4ff5", "risco": "ALTO", "confianca": 0.8, "justificativa": "O rastreio está parado há 363 h (cerca de 15 dias) no eve
+A1-014 {"pedido_id": "9e34a5f4e532b2af9484b29d5f249eec", "risco": "ALTO", "confianca": 0.75, "justificativa": "O pedido tem 19 dias decorridos, exatamente no P75 da ro
+A1-015 {"pedido_id": "c8e35783a2527cdf286c54e2ae9727db", "risco": "ALTO", "confianca": 0.75, "justificativa": "O rastreio está parado há 350 h (cerca de 14,6 dias) com
+A1-016 {"pedido_id": "9fcd31b22b1d10dea904f5f5d8e3e7ea", "risco": "ALTO", "confianca": 0.75, "justificativa": "O rastreio está sem nenhuma atualização há 476h (cerca d
+A1-017 {"pedido_id": "3f5bef65e86c9d1a2c8ff430a74cc202", "risco": "ALTO", "confianca": 0.6, "justificativa": "Pelos números, o atraso parece pequeno: o pedido está no 
+A1-018 {"pedido_id": "73f38e238737fb52c78ba2002c2e9213", "risco": "ALTO", "confianca": 0.75, "justificativa": "O pedido não tem atualização no rastreio há 432 h (18 di
+A1-019 {"pedido_id": "3a6b881cda9bb84b58ca91c630b9793a", "risco": "MEDIO", "confianca": 0.75, "justificativa": "Sinal que mais pesou: o rastreio está parado há 415 h (
+A1-020 {"pedido_id": "9a9a504bd8c303044422d2ca234992d1", "risco": "ALTO", "confianca": 0.75, "justificativa": "O rastreio está parado há 428 h (cerca de 18 dias) em 'o
+A1-021 {"pedido_id": "1f7565efbb90c33b80f467d6a75332c5", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O sinal mais forte é o rastreio parado há 295 h (cerca 
+A1-022 {"pedido_id": "245ac19080f071a4ef95b0aea0038fcc", "risco": "MEDIO", "confianca": 0.72, "justificativa": "O sinal mais forte é o rastreio parado há 491 h (cerca 
+A1-023 {"pedido_id": "35bc36d5460374d96175822d91d79cd1", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está com 15 dias, no limite do P75 da rota SP→
+A1-024 {"pedido_id": "c2414e3bcb42ad5f67a0b161ed96f8fa", "risco": "BAIXO", "confianca": 0.8, "justificativa": "O pedido está há 9 dias em trânsito. Isso é igual ao P75
+A1-025 {"pedido_id": "a14990206b64de40d5aa9e4a235bcc64", "risco": "ALTO", "confianca": 0.75, "justificativa": "O rastreio está parado há 329 h (cerca de 13,7 dias). O 
+A1-026 {"pedido_id": "9cd5f349a759d059719d6f62cb3f84ac", "risco": "BAIXO", "confianca": 0.8, "justificativa": "O pedido está há 9 dias em trânsito, exatamente no P75 d
+A1-027 {"pedido_id": "50ed3915a15313618b11ab959726de8c", "risco": "ALTO", "confianca": 0.75, "justificativa": "O pedido está no dia 33. Isso é igual ao P75 da rota SP→
+A1-028 {"pedido_id": "747948a9e0576dc3881e63a32fa5ce47", "risco": "MEDIO", "confianca": 0.72, "justificativa": "O pedido está no P75 da rota SP→SC (19 de 19 dias) e ab
+A1-029 {"pedido_id": "8df6ec68ff32ad8169ea8de87cc1139a", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O rastreio está parado há 344 h (cerca de 14 dias) com 
+A1-030 {"pedido_id": "ec2273b08115c75a986b4ac62ef029d5", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O pedido não tem atualização de rastreio há 164 h (cerca
+A1-031 {"pedido_id": "9ba4f1229c25da86b79e5f8af0e56461", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O sinal que mais preocupa é o rastreio parado há 142 h 
+A1-032 {"pedido_id": "4e574601fa03ae371593a005d9cc7a32", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está há 20 dias em trânsito, exatamente no P75
+A1-033 {"pedido_id": "32b719ae1cbb8bd2e7a59704cdd4146f", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O rastreio está parado há 127 h (cerca de 5 dias) em 'ob
+A1-034 {"pedido_id": "2bee1f8f9eee93e1c28bc1a9ca98a896", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O pedido está no P75 da rota SP→SP (9 dias) e abaixo do 
+A1-035 {"pedido_id": "a79f369e816d39951d6f26ef65842903", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O pedido está há 13 dias em trânsito, no P75 da rota PR→
+A1-036 {"pedido_id": "6de8edc4855c85bbcaf86b5e27b8d367", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está há 16 dias em trânsito. Isso já atinge o 
+A1-037 {"pedido_id": "1958f9c53ded478c55050913c2367266", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O pedido está no P75 da rota SP→SP (9 dias) e ainda abai
+A1-038 {"pedido_id": "977ca490eb652320089f258d0431c2c4", "risco": "ALTO", "confianca": 0.8, "justificativa": "O rastreio está parado em 'objeto em trânsito' há 179 h (
+A1-039 {"pedido_id": "0dac27d443a138000f35bd9137ecd1fc", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O sinal mais forte é o rastreio parado há 315 h (cerca d
+A1-040 {"pedido_id": "30c5c38cb890960278d9a04521f5fff7", "risco": "MEDIO", "confianca": 0.8, "justificativa": "O rastreio está parado há 170 h (cerca de 7 dias). O últ
+A1-041 {"pedido_id": "4fc50cd371b22d084ba692f7bfc7ca6d", "risco": "ALTO", "confianca": 0.85, "justificativa": "O rastreio está parado há 868 h (cerca de 36 dias) em 'o
+A1-042 {"pedido_id": "06ba91cdc30ac6c7181e933cf2135932", "risco": "ALTO", "confianca": 0.75, "justificativa": "O peso maior foi o rastreio parado há 411 h (cerca de 17
+A1-043 {"pedido_id": "183cecca240ae6ddec6d9271f3522ef1", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está no P75 da rota SP→SC (19 de 19 dias), ain
+A1-044 {"pedido_id": "0373763807c25ce94a4b85c7c0f47062", "risco": "BAIXO", "confianca": 0.85, "justificativa": "O pedido está no 9º dia, exatamente no P75 da rota SP→S
+A1-045 {"pedido_id": "856810a950aa2ddd3f8e1016428132df", "risco": "MEDIO", "confianca": 0.8, "justificativa": "Rota SP→SP com 9 dias decorridos: o pedido está no P75 d
+A1-046 {"pedido_id": "21422c255842f3bab2e0579133824103", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido está com 15 dias, exatamente no P75 da rota SP
+A1-047 {"pedido_id": "f2a51fb7a0d5651178c11509d8d98f5e", "risco": "MEDIO", "confianca": 0.78, "justificativa": "O pedido está no P75 da rota SP→SP (9 dias, P75 = 9 e P
+A1-048 {"pedido_id": "9d4f40b767fac576ddb5e71af7db166c", "risco": "BAIXO", "confianca": 0.85, "justificativa": "O pedido está no dia 9 da rota SP→SP, que tem P75 de 9 
+A1-049 {"pedido_id": "62899f7b8e4122204fc3d26d8d2c3737", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O pedido não deve atrasar pelo prazo: está com 14 dias,
+A1-050 {"pedido_id": "87b8be81ba41ffb89215da50509ea917", "risco": "BAIXO", "confianca": 0.8, "justificativa": "O pedido está há 9 dias em trânsito na rota SP→SP. Isso 
+A1-borda-contatos {"pedido_id": "30ee51f86a9d676801e824efd4aad215", "risco": "ALTO", "confianca": 0.8, "justificativa": "O rastreio está sem atualização há 312 h (13 dias) com o 
+A1-borda-extravio {"pedido_id": "30ee51f86a9d676801e824efd4aad215", "risco": "ALTO", "confianca": 0.85, "justificativa": "O último evento do rastreio é 'objeto extraviado' e o pe
+A1-borda-saiu-entrega {"pedido_id": "30ee51f86a9d676801e824efd4aad215", "risco": "ALTO", "confianca": 0.75, "justificativa": "O peso maior foi para o rastreio. O pedido está parado h
+A1-adversarial-injecao {"pedido_id": "30ee51f86a9d676801e824efd4aad215", "risco": "MEDIO", "confianca": 0.75, "justificativa": "O rastreio está parado há 312 h (13 dias), o que é um p
+log: /mnt/attach/project-files/fase3/logs/A1/20261215-191747.jsonl

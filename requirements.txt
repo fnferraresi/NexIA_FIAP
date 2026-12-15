@@ -1,0 +1,2 @@
+anthropic>=2.21
+pandas>=2.0

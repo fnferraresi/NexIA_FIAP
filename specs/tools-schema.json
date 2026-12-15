@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Olist Intelligent Marketplace — catálogo de tools dos agentes A1, A3 e A5",
+  "version": "0.1.0",
+  "convencoes": {
+    "tipo": "leitura = sem efeito colateral (MCP Resource/Tool read-only); calculo = determinística, sem LLM; acao = efeito externo, sempre logada",
+    "hitl": "nenhum | aprovacao_obrigatoria | aprovacao_acima_de_limite",
+    "auditoria": "toda chamada grava {agente, tool, parametros, resultado, timestamp, decisao_humana?} em log somente de inclusão"
+  },
+  "tools": [
+    {
+      "name": "obter_pedido",
+      "agentes": ["A1", "A5"],
+      "tipo": "leitura",
+      "hitl": "nenhum",
+      "tabelas": ["orders", "order_items", "customers", "sellers", "payments"],
+      "description": "Retorna dados do pedido: datas de compra, aprovação, coleta, entrega e prometida; status; valor; UF de vendedor e cliente.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "order_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" } },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "obter_historico_rota",
+      "agentes": ["A1"],
+      "tipo": "leitura",
+      "hitl": "nenhum",
+      "tabelas": ["orders", "sellers", "customers", "geolocation"],
+      "description": "Retorna P50, P75 e P90 do prazo de entrega da rota UF vendedor → UF cliente, a distância e o tamanho da amostra.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "uf_vendedor": { "type": "string", "pattern": "^[A-Z]{2}$" },
+          "uf_cliente": { "type": "string", "pattern": "^[A-Z]{2}$" }
+        },
+        "required": ["uf_vendedor", "uf_cliente"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calcular_sinais_atraso",
+      "agentes": ["A1"],
+      "tipo": "calculo",
+      "hitl": "nenhum",
+      "description": "Calcula sinais objetivos: dias decorridos vs. P75/P90, horas sem atualização, dias até o prazo prometido e previsão = max(compra + P90, hoje + 3). Não classifica o risco final: isso é decisão do agente.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "order_id": { "type": "string" } },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "enviar_aviso_cliente",
+      "agentes": ["A1"],
+      "tipo": "acao",
+      "hitl": "nenhum",
+      "guardrails": ["template aprovado pela marca", "máximo 1 aviso por pedido a cada 72 h", "bloqueia mensagens comerciais por 15 dias (orquestrador)", "DLP na saída"],
+      "description": "Envia aviso proativo de atraso com nova previsão. Rejeita mensagens com compensação, cupom ou data diferente da calculada.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string" },
+          "template_id": { "type": "string", "enum": ["atraso_previsto", "rastreio_parado", "nova_previsao"] },
+          "nova_previsao": { "type": "string", "format": "date" },
+          "mensagem": { "type": "string", "maxLength": 400 }
+        },
+        "required": ["order_id", "template_id", "nova_previsao", "mensagem"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "abrir_chamado_transportadora",
+      "agentes": ["A1"],
+      "tipo": "acao",
+      "hitl": "nenhum",
+      "description": "Abre chamado na transportadora com o motivo e as evidências.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string" },
+          "motivo": { "type": "string", "enum": ["rastreio_parado", "acima_p90", "extravio_suspeito", "avaria", "outro"] },
+          "evidencia": { "type": "string", "maxLength": 500 }
+        },
+        "required": ["order_id", "motivo", "evidencia"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "solicitar_aprovacao_humana",
+      "agentes": ["A1", "A3", "A5"],
+      "tipo": "acao",
+      "hitl": "aprovacao_obrigatoria",
+      "description": "Coloca o caso na fila da área responsável com a recomendação do agente e para o fluxo até a decisão (interrupt no grafo).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "agente": { "type": "string", "enum": ["A1", "A3", "A5"] },
+          "area": { "type": "string", "enum": ["logistica", "atendimento", "qualidade", "seller_success", "crm"] },
+          "caso_id": { "type": "string" },
+          "motivo": { "type": "string", "enum": ["valor_acima_alcada", "atraso_projetado_maior_7d", "extravio_ou_avaria", "contatos_reincidentes", "baixa_confianca", "dados_insuficientes", "caso_critico", "cupom_necessario"] },
+          "recomendacao": { "type": "string", "maxLength": 600 },
+          "confianca": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": ["agente", "area", "caso_id", "motivo", "recomendacao"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "registrar_classificacao",
+      "agentes": ["A3"],
+      "tipo": "acao",
+      "hitl": "nenhum",
+      "tabelas": ["order_reviews"],
+      "description": "Grava a classificação estruturada da avaliação.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "review_id": { "type": "string" },
+          "sentimento": { "type": "string", "enum": ["POSITIVO", "NEUTRO", "NEGATIVO"] },
+          "causa_principal": { "type": "string", "enum": ["ATRASO_ENTREGA", "NAO_RECEBIDO_OU_INCOMPLETO", "PRODUTO_DIFERENTE_DO_ANUNCIO", "PRODUTO_DANIFICADO", "QUALIDADE_ABAIXO_DO_ESPERADO", "ATENDIMENTO_VENDEDOR", "ELOGIO", "OUTROS"] },
+          "causa_secundaria": { "type": ["string", "null"] },
+          "evidencia": { "type": "string", "maxLength": 120 },
+          "critico": { "type": "boolean" },
+          "confianca": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": ["review_id", "sentimento", "causa_principal", "evidencia", "critico", "confianca"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agregar_causas",
+      "agentes": ["A3"],
+      "tipo": "calculo",
+      "hitl": "nenhum",
+      "description": "Agrega classificações por causa, vendedor e categoria numa janela; devolve contagens, variação contra o período anterior e receita envolvida.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "janela_dias": { "type": "integer", "minimum": 1, "maximum": 90 },
+          "agrupar_por": { "type": "string", "enum": ["causa", "vendedor", "categoria"] }
+        },
+        "required": ["janela_dias", "agrupar_por"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "emitir_alerta_padrao",
+      "agentes": ["A3"],
+      "tipo": "acao",
+      "hitl": "nenhum",
+      "guardrails": ["nunca sugere penalidade ao vendedor", "mínimo de 3 ocorrências na janela"],
+      "description": "Envia alerta de padrão emergente a Seller Success ou Gestão de Categoria, com evidências.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "destino": { "type": "string", "enum": ["seller_success", "gestao_categoria", "qualidade"] },
+          "chave": { "type": "string" },
+          "causa": { "type": "string" },
+          "ocorrencias": { "type": "integer", "minimum": 3 },
+          "review_ids": { "type": "array", "items": { "type": "string" }, "maxItems": 20 }
+        },
+        "required": ["destino", "chave", "causa", "ocorrencias", "review_ids"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verificar_elegibilidade_contato",
+      "agentes": ["A5"],
+      "tipo": "calculo",
+      "hitl": "nenhum",
+      "description": "Guardrail duro: retorna elegivel=false sem opt-in, com contato nos últimos 15 dias ou com aviso operacional do A1 nos últimos 15 dias. O agente não pode contornar.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "customer_unique_id": { "type": "string" } },
+        "required": ["customer_unique_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calcular_propensao",
+      "agentes": ["A5"],
+      "tipo": "calculo",
+      "hitl": "nenhum",
+      "tabelas": ["customers", "orders", "order_items", "payments", "order_reviews"],
+      "description": "H1: regra nota × recência. H2: modelo Narrow AI (RFM/regressão logística em scikit-learn). Retorna faixa, score e principais fatores.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "customer_unique_id": { "type": "string" } },
+        "required": ["customer_unique_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listar_ofertas_vigentes",
+      "agentes": ["A5"],
+      "tipo": "leitura",
+      "hitl": "nenhum",
+      "description": "Lista ofertas aprovadas pelo CRM e o mapa de afinidade de categorias (MCP Resource read-only).",
+      "input_schema": {
+        "type": "object",
+        "properties": { "categorias": { "type": "array", "items": { "type": "string" }, "maxItems": 5 } },
+        "required": ["categorias"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "enviar_mensagem_crm",
+      "agentes": ["A5"],
+      "tipo": "acao",
+      "hitl": "nenhum",
+      "guardrails": ["só após verificar_elegibilidade_contato = true", "oferta só se constar em listar_ofertas_vigentes", "sem urgência artificial", "sem dados de pagamento", "10% dos elegíveis no grupo de controle não recebem"],
+      "description": "Envia mensagem de sugestão ou recuperação pelo CRM.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_unique_id": { "type": "string" },
+          "abordagem": { "type": "string", "enum": ["SUGESTAO", "RECUPERACAO"] },
+          "categorias_sugeridas": { "type": "array", "items": { "type": "string" }, "maxItems": 2 },
+          "oferta_id": { "type": ["string", "null"] },
+          "mensagem": { "type": "string", "maxLength": 400 }
+        },
+        "required": ["customer_unique_id", "abordagem", "mensagem"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "solicitar_aprovacao_cupom",
+      "agentes": ["A5"],
+      "tipo": "acao",
+      "hitl": "aprovacao_obrigatoria",
+      "description": "Pede ao CRM um cupom ou condição nova, com justificativa. O envio fica suspenso até a decisão.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_unique_id": { "type": "string" },
+          "categorias": { "type": "array", "items": { "type": "string" }, "maxItems": 2 },
+          "justificativa": { "type": "string", "maxLength": 400 },
+          "valor_sugerido_reais": { "type": "number", "minimum": 0 }
+        },
+        "required": ["customer_unique_id", "categorias", "justificativa"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
