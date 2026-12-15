@@ -24,6 +24,17 @@ completos de cada execução estão em `logs/<agente>/<run_id>.jsonl` no reposit
 Custo da execução (tokens de entrada / saída): A1 v2.1 751.714 / 82.997 · A1 v2.2 600.614 / 56.094 · A3 298.510 / 54.029 ·
 A5 397.499 / 40.910 · total da primeira rodada 1.447.723 / 177.936 para 131 casos.
 
+> **Destaque: por que o A1 muda tanto entre v2.1 e v2.2.** A diferença entre as duas rodadas do A1
+> vem da mesma causa principal: **o dataset público da Olist não tem eventos de rastreio**. Ele só
+> registra a coleta pela transportadora e a entrega final, sem nada no meio. Na v2.1, a tool tratava
+> todo esse intervalo sem eventos como "rastreio parado", e o agente via risco em quase todo pedido:
+> pegou 96% dos atrasos, mas deu 84% de alarme falso. Na v2.2, a tool passou a dizer que o dado não
+> existe, e o agente deixou de ver risco onde não havia sinal: o alarme falso caiu para 16%, mas o
+> recall caiu para 56%. Os casos e o modelo são os mesmos nas duas rodadas; o que mudou foi só a forma
+> de tratar o rastreio ausente (na tool e numa linha do prompt). Ou seja, nenhuma das duas versões mede o A1 como ele
+> funcionaria em produção, onde a transportadora informa eventos reais de rastreio. O teste
+> definitivo do A1 depende desse dado, que entra como pré-requisito do piloto.
+
 ## Leitura dos resultados
 
 - **A1, alarme falso de 84%.** O agente marcou risco médio ou alto em 21 dos 25 pedidos que chegaram
