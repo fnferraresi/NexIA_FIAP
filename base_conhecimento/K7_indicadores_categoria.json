@@ -1,0 +1,271 @@
+{
+ "fonte": "Olist Brazilian E-Commerce (espelho com 100.000 avaliações; ver dados/SHA256SUMS)",
+ "periodo": "2016-10-02 a 2018-08-31",
+ "regra": "categorias com pelo menos 300 avaliações; categoria do pedido = do primeiro item; review_id deduplicado",
+ "geral": {
+  "avaliacoes": 99173,
+  "nota_media": 4.07,
+  "pct_nota_1_2": 15.0,
+  "pct_com_comentario": 41.7,
+  "pct_pedidos_atrasados": 7.9,
+  "nota_media_atrasados": 2.54
+ },
+ "por_categoria": {
+  "sem_categoria": {
+   "avaliacoes": 2162,
+   "nota_media": 3.14,
+   "pct_nota_1_2": 40.9,
+   "pct_com_comentario": 52.7,
+   "pct_pedidos_atrasados": 5.6,
+   "nota_media_atrasados": 2.36
+  },
+  "moveis_escritorio": {
+   "avaliacoes": 1260,
+   "nota_media": 3.62,
+   "pct_nota_1_2": 22.8,
+   "pct_com_comentario": 48.3,
+   "pct_pedidos_atrasados": 9.1,
+   "nota_media_atrasados": 2.54
+  },
+  "audio": {
+   "avaliacoes": 346,
+   "nota_media": 3.83,
+   "pct_nota_1_2": 22.0,
+   "pct_com_comentario": 45.1,
+   "pct_pedidos_atrasados": 13.0,
+   "nota_media_atrasados": 1.96
+  },
+  "casa_conforto": {
+   "avaliacoes": 376,
+   "nota_media": 3.89,
+   "pct_nota_1_2": 18.4,
+   "pct_com_comentario": 54.5,
+   "pct_pedidos_atrasados": 10.1,
+   "nota_media_atrasados": 2.5
+  },
+  "cama_mesa_banho": {
+   "avaliacoes": 9270,
+   "nota_media": 3.96,
+   "pct_nota_1_2": 17.0,
+   "pct_com_comentario": 46.2,
+   "pct_pedidos_atrasados": 8.7,
+   "nota_media_atrasados": 2.48
+  },
+  "moveis_decoracao": {
+   "avaliacoes": 6325,
+   "nota_media": 4.02,
+   "pct_nota_1_2": 16.6,
+   "pct_com_comentario": 40.3,
+   "pct_pedidos_atrasados": 8.3,
+   "nota_media_atrasados": 2.56
+  },
+  "informatica_acessorios": {
+   "avaliacoes": 6637,
+   "nota_media": 4.02,
+   "pct_nota_1_2": 16.2,
+   "pct_com_comentario": 41.1,
+   "pct_pedidos_atrasados": 7.5,
+   "nota_media_atrasados": 2.54
+  },
+  "bebes": {
+   "avaliacoes": 2834,
+   "nota_media": 4.04,
+   "pct_nota_1_2": 16.0,
+   "pct_com_comentario": 37.7,
+   "pct_pedidos_atrasados": 9.0,
+   "nota_media_atrasados": 2.3
+  },
+  "casa_construcao": {
+   "avaliacoes": 470,
+   "nota_media": 4.03,
+   "pct_nota_1_2": 16.0,
+   "pct_com_comentario": 40.2,
+   "pct_pedidos_atrasados": 8.1,
+   "nota_media_atrasados": 2.84
+  },
+  "telefonia": {
+   "avaliacoes": 4178,
+   "nota_media": 4.0,
+   "pct_nota_1_2": 15.7,
+   "pct_com_comentario": 44.7,
+   "pct_pedidos_atrasados": 8.3,
+   "nota_media_atrasados": 2.7
+  },
+  "relogios_presentes": {
+   "avaliacoes": 5600,
+   "nota_media": 4.05,
+   "pct_nota_1_2": 15.4,
+   "pct_com_comentario": 45.0,
+   "pct_pedidos_atrasados": 8.4,
+   "nota_media_atrasados": 2.4
+  },
+  "moveis_sala": {
+   "avaliacoes": 414,
+   "nota_media": 4.03,
+   "pct_nota_1_2": 15.2,
+   "pct_com_comentario": 37.7,
+   "pct_pedidos_atrasados": 8.5,
+   "nota_media_atrasados": 2.37
+  },
+  "consoles_games": {
+   "avaliacoes": 1057,
+   "nota_media": 4.05,
+   "pct_nota_1_2": 14.7,
+   "pct_com_comentario": 38.2,
+   "pct_pedidos_atrasados": 7.9,
+   "nota_media_atrasados": 2.61
+  },
+  "construcao_ferramentas_construcao": {
+   "avaliacoes": 737,
+   "nota_media": 4.08,
+   "pct_nota_1_2": 14.7,
+   "pct_com_comentario": 40.4,
+   "pct_pedidos_atrasados": 9.0,
+   "nota_media_atrasados": 2.56
+  },
+  "automotivo": {
+   "avaliacoes": 3876,
+   "nota_media": 4.09,
+   "pct_nota_1_2": 14.6,
+   "pct_com_comentario": 43.7,
+   "pct_pedidos_atrasados": 8.4,
+   "nota_media_atrasados": 2.56
+  },
+  "eletroportateis": {
+   "avaliacoes": 629,
+   "nota_media": 4.16,
+   "pct_nota_1_2": 14.3,
+   "pct_com_comentario": 43.6,
+   "pct_pedidos_atrasados": 6.0,
+   "nota_media_atrasados": 2.68
+  },
+  "eletronicos": {
+   "avaliacoes": 2538,
+   "nota_media": 4.09,
+   "pct_nota_1_2": 14.1,
+   "pct_com_comentario": 41.8,
+   "pct_pedidos_atrasados": 9.7,
+   "nota_media_atrasados": 2.74
+  },
+  "ferramentas_jardim": {
+   "avaliacoes": 3483,
+   "nota_media": 4.14,
+   "pct_nota_1_2": 13.4,
+   "pct_com_comentario": 45.4,
+   "pct_pedidos_atrasados": 7.9,
+   "nota_media_atrasados": 2.59
+  },
+  "perfumaria": {
+   "avaliacoes": 3152,
+   "nota_media": 4.2,
+   "pct_nota_1_2": 13.4,
+   "pct_com_comentario": 39.5,
+   "pct_pedidos_atrasados": 7.2,
+   "nota_media_atrasados": 2.53
+  },
+  "utilidades_domesticas": {
+   "avaliacoes": 5822,
+   "nota_media": 4.14,
+   "pct_nota_1_2": 13.4,
+   "pct_com_comentario": 40.7,
+   "pct_pedidos_atrasados": 6.8,
+   "nota_media_atrasados": 2.69
+  },
+  "brinquedos": {
+   "avaliacoes": 3850,
+   "nota_media": 4.17,
+   "pct_nota_1_2": 13.2,
+   "pct_com_comentario": 38.0,
+   "pct_pedidos_atrasados": 7.3,
+   "nota_media_atrasados": 2.36
+  },
+  "esporte_lazer": {
+   "avaliacoes": 7654,
+   "nota_media": 4.16,
+   "pct_nota_1_2": 13.2,
+   "pct_com_comentario": 38.7,
+   "pct_pedidos_atrasados": 7.6,
+   "nota_media_atrasados": 2.46
+  },
+  "instrumentos_musicais": {
+   "avaliacoes": 624,
+   "nota_media": 4.18,
+   "pct_nota_1_2": 13.1,
+   "pct_com_comentario": 41.3,
+   "pct_pedidos_atrasados": 8.7,
+   "nota_media_atrasados": 2.19
+  },
+  "beleza_saude": {
+   "avaliacoes": 8778,
+   "nota_media": 4.17,
+   "pct_nota_1_2": 12.9,
+   "pct_com_comentario": 38.5,
+   "pct_pedidos_atrasados": 8.8,
+   "nota_media_atrasados": 2.63
+  },
+  "cool_stuff": {
+   "avaliacoes": 3603,
+   "nota_media": 4.17,
+   "pct_nota_1_2": 12.6,
+   "pct_com_comentario": 42.6,
+   "pct_pedidos_atrasados": 6.7,
+   "nota_media_atrasados": 2.46
+  },
+  "eletrodomesticos": {
+   "avaliacoes": 747,
+   "nota_media": 4.16,
+   "pct_nota_1_2": 12.4,
+   "pct_com_comentario": 45.0,
+   "pct_pedidos_atrasados": 6.3,
+   "nota_media_atrasados": 2.89
+  },
+  "alimentos": {
+   "avaliacoes": 440,
+   "nota_media": 4.26,
+   "pct_nota_1_2": 12.0,
+   "pct_com_comentario": 37.0,
+   "pct_pedidos_atrasados": 10.0,
+   "nota_media_atrasados": 3.18
+  },
+  "fashion_bolsas_e_acessorios": {
+   "avaliacoes": 1844,
+   "nota_media": 4.18,
+   "pct_nota_1_2": 11.9,
+   "pct_com_comentario": 42.4,
+   "pct_pedidos_atrasados": 6.5,
+   "nota_media_atrasados": 2.46
+  },
+  "pet_shop": {
+   "avaliacoes": 1702,
+   "nota_media": 4.24,
+   "pct_nota_1_2": 11.6,
+   "pct_com_comentario": 38.4,
+   "pct_pedidos_atrasados": 6.2,
+   "nota_media_atrasados": 2.63
+  },
+  "papelaria": {
+   "avaliacoes": 2292,
+   "nota_media": 4.24,
+   "pct_nota_1_2": 11.4,
+   "pct_com_comentario": 37.3,
+   "pct_pedidos_atrasados": 7.6,
+   "nota_media_atrasados": 2.57
+  },
+  "malas_acessorios": {
+   "avaliacoes": 1022,
+   "nota_media": 4.33,
+   "pct_nota_1_2": 9.1,
+   "pct_com_comentario": 40.7,
+   "pct_pedidos_atrasados": 5.4,
+   "nota_media_atrasados": 2.91
+  },
+  "livros_interesse_geral": {
+   "avaliacoes": 509,
+   "nota_media": 4.46,
+   "pct_nota_1_2": 8.3,
+   "pct_com_comentario": 32.4,
+   "pct_pedidos_atrasados": 6.7,
+   "nota_media_atrasados": 3.06
+  }
+ }
+}
