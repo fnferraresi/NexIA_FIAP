@@ -1,11 +1,11 @@
-# Passo a passo · protótipo A3 Voz do Cliente no Dify (v1)
+# Passo a passo · protótipo A3 Voz do Cliente no Dify (v1.1)
 
 Dois apps, prontos para importar:
 
 | Arquivo | Tipo de app no Dify | O que faz |
 |---|---|---|
-| `a3_classificacao_v1.yml` | Workflow | Modo classificação: recebe uma avaliação, classifica, confere as invariantes e leva os casos críticos e de baixa confiança a uma pessoa |
-| `a3_conversa_v1.yml` | Chatflow | Modo conversa: o analista de Qualidade/CX pergunta e o agente responde com indicadores, com a base ou classificando a avaliação colada |
+| `a3_classificacao_v1_1.yml` | Workflow | Modo classificação: recebe uma avaliação, classifica, confere as invariantes e leva os casos críticos e de baixa confiança a uma pessoa |
+| `a3_conversa_v1_1.yml` | Chatflow | Modo conversa: o analista de Qualidade/CX pergunta e o agente responde com indicadores, com a base ou classificando a avaliação colada |
 
 Os arquivos são gerados por `gerar_dsl_dify.py` e conferidos por `validar_dsl.py` (estrutura do grafo
 e execução do código dos nós com os casos da bateria). O desenho completo está em
@@ -49,7 +49,7 @@ Tempo estimado: 30 a 45 minutos.
 
 ## Passo 3 · Importar o app de classificação (10 min)
 
-1. Menu **Studio** → **Create App** → **Import DSL file** → escolha `a3_classificacao_v1.yml`.
+1. Menu **Studio** → **Create App** → **Import DSL file** → escolha `a3_classificacao_v1_1.yml`.
    Se aparecer um aviso de versão do DSL, confirme. O arquivo usa a versão 0.6.0 de propósito, para
    funcionar também em instalações um pouco mais antigas.
 2. O fluxo abre com 19 nós. Dois ajustes obrigatórios:
@@ -77,7 +77,7 @@ Tempo estimado: 30 a 45 minutos.
 
 ## Passo 4 · Importar o app de conversa (10 min)
 
-1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v1.yml`.
+1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v1_1.yml`.
 2. Ajustes obrigatórios:
    - **buscar_base (K3 K5 K6)** e **buscar_base (K3 K5)**: selecione a base **A3 Voz do Cliente**.
    - **Intenção da pergunta**, **Responder com indicadores**, **Responder com a base** e
@@ -126,3 +126,12 @@ Tempo estimado: 30 a 45 minutos.
   Agent, em que o modelo escolhe as ferramentas livremente, fica para a v2.
 - **Nomes de pessoas** não são mascarados pela regra do N2, só telefone, e-mail e CPF. O prompt
   proíbe copiá-los e o N6 confere a saída.
+
+## Mudanças da v1.1 (16/12/2026, testes no Dify Cloud)
+
+| Sintoma no teste | Causa | Mudança |
+|---|---|---|
+| Busca devolvia 0 trechos com gemini-embedding-001 + qwen3-rerank, tanto na base nova (fonte GitHub) quanto na clássica | Busca vetorial falhando sem aviso | Base única `A3_base_unica_K3_K5_K6.md` em **Pesquisa de Texto Completo**, sem rerank |
+| O N4 achava os trechos, mas o N5 recebia sempre ~2.080 tokens (sem contexto) | O campo Context do nó LLM não injetava o conteúdo depois da importação | Novo nó **N4b Formatar contexto** transforma os trechos em texto, e o prompt usa essa variável diretamente |
+| O agente citou [K5] e [K3] sem ter recebido os trechos | O prompt menciona os códigos das fontes | O N6 recusa a saída que cita fonte não recuperada (invariante I8) |
+| O N4 escondia erros (lista vazia em caso de falha) | Estratégia de erro "valor padrão" | Retirada: erro de busca agora aparece. Top K passou de 4 para 6 |

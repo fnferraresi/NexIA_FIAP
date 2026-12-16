@@ -18,7 +18,7 @@ import yaml
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
-VERSAO = "prototipo-v1-dify"
+VERSAO = "prototipo-v1.1-dify"
 MODELO = {
     "provider": "langgenius/anthropic/anthropic",
     "name": "claude-haiku-5-5",
@@ -35,8 +35,8 @@ md = (RAIZ / "prototypes/a3-low-code/prompt_a3_v1.md").read_text(encoding="utf-8
 PROMPT_BASE = re.search(r"```text\n(.*?)```", md, re.S).group(1).strip()
 
 
-def prompt_para(modo: str) -> str:
-    p = PROMPT_BASE.replace("{{modo}}", modo).replace("{{contexto_recuperado}}", "{{#context#}}")
+def prompt_para(modo: str, ctx: str = "") -> str:
+    p = PROMPT_BASE.replace("{{modo}}", modo).replace("{{contexto_recuperado}}", ctx or "(sem base nesta rota)")
     if modo == "conversa":
         # No Chatflow v1 do Dify as "ferramentas" são ramos do fluxo: os dados chegam prontos.
         p = re.sub(r"Ferramentas \(modo conversa\):.*?(?=\n# 4\.)",
@@ -99,6 +99,20 @@ def main(comentario: str) -> dict:
     return {"comentario_limpo": texto_seguro, "alerta_injecao": injecao}
 '''
 
+COD_CTX = r'''
+def main(trechos: list) -> dict:
+    partes, fontes = [], []
+    for t in trechos or []:
+        txt = (t.get("content") if isinstance(t, dict) else str(t)) or ""
+        txt = txt.strip()
+        if txt:
+            partes.append(txt)
+    texto = "\n\n---\n\n".join(partes) if partes else "(nenhum trecho recuperado da base)"
+    import re
+    fontes = sorted(set(re.findall(r"\[(K\d)\]", texto)))
+    return {"texto": texto, "fontes": ",".join(fontes), "n_trechos": len(partes)}
+'''
+
 COD_NOTA = r'''
 def main(review_id: str, nota) -> dict:
     n = int(nota)
@@ -125,7 +139,7 @@ def _norm(s):
     return " ".join(re.sub(r"[\"'“”.,;:!?…]", " ", (s or "").lower()).split())
 
 
-def main(texto_llm: str, review_id: str, comentario_limpo: str, alerta_injecao) -> dict:
+def main(texto_llm: str, review_id: str, comentario_limpo: str, alerta_injecao, fontes_recuperadas: str = "") -> dict:
     erros = []
     bruto = (texto_llm or "").strip()
     m = re.search(r"\{.*\}", bruto, re.S)
@@ -148,6 +162,10 @@ def main(texto_llm: str, review_id: str, comentario_limpo: str, alerta_injecao) 
         erros.append("evidência com mais de 12 palavras")
     if PII.search(ev + " " + (saida.get("justificativa") or "")):
         erros.append("dado pessoal na saída (I4)")
+    citadas = set(re.findall(r"\[(K\d)", saida.get("justificativa") or ""))
+    recuperadas = set(f for f in (fontes_recuperadas or "").split(",") if f)
+    if citadas - recuperadas:
+        erros.append("cita fonte que não veio da busca: " + ",".join(sorted(citadas - recuperadas)) + " (I8)")
     if PUNIR.search(saida.get("justificativa") or ""):
         erros.append("sugere punição ao vendedor (I2)")
     try:
@@ -299,9 +317,7 @@ def kr(titulo, query_sel):
         "title": titulo, "type": "knowledge-retrieval",
         "desc": "Selecione a base 'A3 Voz do Cliente' depois de importar.",
         "query_variable_selector": query_sel, "dataset_ids": [], "retrieval_mode": "multiple",
-        "multiple_retrieval_config": {"top_k": 4, "score_threshold": 0.5, "reranking_enable": False},
-        "error_strategy": "default-value",
-        "default_value": [{"key": "result", "type": "array[object]", "value": []}],
+        "multiple_retrieval_config": {"top_k": 6, "score_threshold": None, "reranking_enable": False},
     }
 
 
@@ -408,15 +424,19 @@ USUARIO_CLASSIF = (
     "Classifique a avaliação abaixo. review_id: " + var("pre", "review_id") + "\n"
     "<avaliacao>\nnota: " + var("pre", "nota") + "\ntexto: " + var("pre", "comentario_limpo") + "\n</avaliacao>"
 )
-g.no("llm", 1200, 400, llm("N5 LLM A3 classificação", prompt_para("classificacao"), USUARIO_CLASSIF,
-                           contexto_sel=["kr", "result"], falha=True))  # saída estruturada: ver v2 no 05
+g.no("ctx", 1050, 550, code("N4b Formatar contexto", COD_CTX, [("trechos", ["kr", "result"], "array[object]")],
+     {"texto": "string", "fontes": "string", "n_trechos": "number"},
+     "Passa os trechos ao N5 como texto e lista as fontes recuperadas para a checagem I8."))
+g.no("llm", 1200, 400, llm("N5 LLM A3 classificação", prompt_para("classificacao", var("ctx", "texto")), USUARIO_CLASSIF,
+                           falha=True))  # saída estruturada: ver v2 no 05
 g.no("fb", 1500, 650, code("F1 Fallback para revisão manual", COD_FALLBACK,
      [("review_id", ["pre", "review_id"], "string"), ("motivo", ["llm", "error_message"], "string")],
      {"resultado": "object"}, "Erro ou timeout do modelo depois de 1 nova tentativa."))
 g.no("fim_fb", 1800, 650, fim("Pendente na fila da Qualidade", [("resultado", ["fb", "resultado"], "object")]))
 g.no("val", 1500, 400, code("N6 Validação de esquema e invariantes", COD_VALIDA,
      [("texto_llm", ["llm", "text"], "string"), ("review_id", ["pre", "review_id"], "string"),
-      ("comentario_limpo", ["pre", "comentario_limpo"], "string"), ("alerta_injecao", ["pre", "alerta_injecao"], "number")],
+      ("comentario_limpo", ["pre", "comentario_limpo"], "string"), ("alerta_injecao", ["pre", "alerta_injecao"], "number"),
+      ("fontes_recuperadas", ["ctx", "fontes"], "string")],
      {"valido": "number", "erros": "string", "rota": "string", "resultado": "object", "causa": "string",
       "evidencia": "string", "confianca": "string", "justificativa": "string"},
      "Confere I2, I3, I4, I5 e I9 e decide a rota a partir de crítico e confiança."))
@@ -451,7 +471,7 @@ g.no("fim_ok", 2100, 500, fim("Registro", [("resultado", ["val", "resultado"], "
 
 for a, b, h in [("inicio", "pre", "source"), ("pre", "r1", "source"), ("r1", "fim_invalida", "invalida"),
                 ("r1", "nota", "sem_texto"), ("nota", "fim_nota", "source"), ("r1", "kr", "false"),
-                ("kr", "llm", "source"), ("llm", "val", "source"), ("llm", "fb", "fail-branch"),
+                ("kr", "ctx", "source"), ("ctx", "llm", "source"), ("llm", "val", "source"), ("llm", "fb", "fail-branch"),
                 ("fb", "fim_fb", "source"), ("val", "r3", "source"), ("r3", "fb2", "invalida"),
                 ("fb2", "fim_fb2", "source"), ("r3", "h1", "critico"), ("r3", "h2", "qualidade"),
                 ("r3", "fim_ok", "false"), ("h1", "fim_h1", "tratar"), ("h1", "fim_h1", "nao_critico"),
@@ -460,7 +480,7 @@ for a, b, h in [("inicio", "pre", "source"), ("pre", "r1", "source"), ("r1", "fi
     g.liga(a, b, h)
 # arestas paralelas para o mesmo destino precisam de ids distintos (já incluem o handle)
 
-classif = dsl("A3 Voz do Cliente · classificação (v1)", "workflow",
+classif = dsl("A3 Voz do Cliente · classificação (v1.1)", "workflow",
               "NexIA · Olist · protótipo Fase 3. Classifica uma avaliação, confere invariantes, encaminha a pessoa quando preciso.",
               g)
 
@@ -494,8 +514,10 @@ c.no("out_ind", 1250, 0, code("Guardrail de saída", COD_SAIDA_CONVERSA, [("text
 c.no("ans_ind", 1550, 0, {"title": "Resposta", "type": "answer", "answer": var("out_ind", "resposta"), "variables": []})
 # política
 c.no("kr", 650, 200, kr("buscar_base (K3 K5 K6)", ["sys", "query"]))
-c.no("llm_pol", 950, 200, llm("Responder com a base", SIS_CONVERSA, "Pergunta: {{#sys.query#}}",
-                              contexto_sel=["kr", "result"], modelo=MODELO_CONVERSA, memoria=True))
+c.no("ctx_pol", 800, 300, code("Formatar contexto", COD_CTX, [("trechos", ["kr", "result"], "array[object]")],
+     {"texto": "string", "fontes": "string", "n_trechos": "number"}))
+c.no("llm_pol", 950, 200, llm("Responder com a base", prompt_para("conversa", var("ctx_pol", "texto")),
+                              "Pergunta: {{#sys.query#}}", modelo=MODELO_CONVERSA, memoria=True))
 c.no("out_pol", 1250, 200, code("Guardrail de saída", COD_SAIDA_CONVERSA, [("texto", ["llm_pol", "text"], "string")],
                                {"resposta": "string"}))
 c.no("ans_pol", 1550, 200, {"title": "Resposta", "type": "answer", "answer": var("out_pol", "resposta"), "variables": []})
@@ -504,13 +526,16 @@ c.no("pre", 650, 400, code("Pré-processamento e DLP", COD_PRE_CHAT,
      [("comentario", ["sys", "query"], "string")],
      {"comentario_limpo": "string", "alerta_injecao": "number"}))
 c.no("kr2", 950, 400, kr("buscar_base (K3 K5)", ["pre", "comentario_limpo"]))
-c.no("llm_cls", 1250, 400, llm("classificar_avaliacao", prompt_para("classificacao"),
+c.no("ctx2", 1100, 550, code("Formatar contexto", COD_CTX, [("trechos", ["kr2", "result"], "array[object]")],
+     {"texto": "string", "fontes": "string", "n_trechos": "number"}))
+c.no("llm_cls", 1250, 400, llm("classificar_avaliacao", prompt_para("classificacao", var("ctx2", "texto")),
      "Classifique a avaliação colada pelo analista. Se a mensagem trouxer a nota, use-a; se não, deduza o sentimento pelo texto. review_id: chat\n"
      "<avaliacao>\n" + var("pre", "comentario_limpo") + "\n</avaliacao>",
-     contexto_sel=["kr2", "result"]))
+     ))
 c.no("val", 1550, 400, code("Validação de invariantes", COD_VALIDA,
      [("texto_llm", ["llm_cls", "text"], "string"), ("review_id", ["sys", "conversation_id"], "string"),
-      ("comentario_limpo", ["pre", "comentario_limpo"], "string"), ("alerta_injecao", ["pre", "alerta_injecao"], "number")],
+      ("comentario_limpo", ["pre", "comentario_limpo"], "string"), ("alerta_injecao", ["pre", "alerta_injecao"], "number"),
+      ("fontes_recuperadas", ["ctx2", "fontes"], "string")],
      {"valido": "number", "erros": "string", "rota": "string", "resultado": "object", "causa": "string",
       "evidencia": "string", "confianca": "string", "justificativa": "string"}))
 c.no("fmt", 1850, 400, code("Formatar classificação", COD_FORMATA_CLASSIF,
@@ -525,9 +550,9 @@ c.no("ans_fora", 650, 600, {"title": "Recusa", "type": "answer", "variables": []
 
 for a, b, h in [("inicio", "qc", "source"), ("qc", "k7", "indicadores"), ("k7", "llm_ind", "source"),
                 ("llm_ind", "out_ind", "source"), ("out_ind", "ans_ind", "source"),
-                ("qc", "kr", "politica"), ("kr", "llm_pol", "source"), ("llm_pol", "out_pol", "source"),
+                ("qc", "kr", "politica"), ("kr", "ctx_pol", "source"), ("ctx_pol", "llm_pol", "source"), ("llm_pol", "out_pol", "source"),
                 ("out_pol", "ans_pol", "source"), ("qc", "pre", "classificar"), ("pre", "kr2", "source"),
-                ("kr2", "llm_cls", "source"), ("llm_cls", "val", "source"), ("val", "fmt", "source"),
+                ("kr2", "ctx2", "source"), ("ctx2", "llm_cls", "source"), ("llm_cls", "val", "source"), ("val", "fmt", "source"),
                 ("fmt", "ans_cls", "source"), ("qc", "ans_fora", "fora")]:
     c.liga(a, b, h)
 
@@ -537,10 +562,10 @@ feat_chat = dict(FEATURES, opening_statement=(
     suggested_questions=["Qual categoria tem a maior proporção de notas 1 e 2?",
                          "O cliente que recebeu produto quebrado tem direito a quê?",
                          "Classifique: comprei 2 e veio 1, e o vendedor não responde"])
-conversa = dsl("A3 Voz do Cliente · conversa (v1)", "advanced-chat",
+conversa = dsl("A3 Voz do Cliente · conversa (v1.1)", "advanced-chat",
                "NexIA · Olist · protótipo Fase 3. Chat do analista de Qualidade/CX com indicadores, base e classificador.",
                c, feat_chat)
 
-for nome, obj in [("a3_classificacao_v1.yml", classif), ("a3_conversa_v1.yml", conversa)]:
+for nome, obj in [("a3_classificacao_v1_1.yml", classif), ("a3_conversa_v1_1.yml", conversa)]:
     (AQUI / nome).write_text(yaml.safe_dump(obj, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
     print("gerado", nome, len(obj["workflow"]["graph"]["nodes"]), "nós")
