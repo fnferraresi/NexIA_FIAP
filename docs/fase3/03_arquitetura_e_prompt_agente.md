@@ -102,9 +102,9 @@ Tabela completa e justificativas em `prompt_a3_v1.md`. Destaques:
 | Credencial do modelo | Credentials → Anthropic (chave guardada no cofre do n8n) | Settings → Model Provider → Anthropic |
 | Base de conhecimento | Vector Store em memória (protótipo) + nó de embeddings; carregar `base_conhecimento/K3`, `K5`, `K6` | Knowledge → criar base, subir os mesmos arquivos, corte por seção, busca híbrida, re-rank |
 | Modo classificação | Workflow: Webhook → Code → IF → Vector Store → Basic LLM Chain com Structured Output Parser → Code → Switch → Send and Wait → Data Table | App do tipo Workflow: Start → Code → IF/ELSE → Knowledge Retrieval → LLM com saída estruturada → Code → IF/ELSE → registro |
-| Modo conversa | Chat Trigger → AI Agent (Anthropic Chat Model, Simple Memory, Vector Store Tool, Code Tool com K7, Call Workflow Tool) | App do tipo Chatflow com nó Agent e as mesmas três ferramentas (o workflow de classificação publicado como ferramenta) |
-| HITL | Nativo: "Send and Wait for Response" por e-mail, Slack ou formulário pausa o fluxo até a decisão | Depende da versão: nó de entrada humana, se existir; senão a decisão fica numa fila externa (planilha) |
-| Exportação | Workflow → Download (`.json`) → `prototypes/a3-low-code/n8n/` | App → Export DSL (`.yml`) → `prototypes/a3-low-code/dify/` |
+| Modo conversa | Chat Trigger → AI Agent (Anthropic Chat Model, Simple Memory, Vector Store Tool, Code Tool com K7, Call Workflow Tool) | v1: Chatflow em que o modelo escolhe a rota (classificador de intenção) entre indicadores, base, classificar ou recusar. v2: trocar pelo nó Agent com as mesmas ferramentas, uma variável por vez |
+| HITL | Nativo: "Send and Wait for Response" por e-mail, Slack ou formulário pausa o fluxo até a decisão | Nativo: nó de entrada humana (Human Input) com formulário no app web, botões de decisão e prazo |
+| Exportação | Workflow → Download (`.json`) → `prototypes/a3-low-code/n8n/` | App → Export DSL (`.yml`) → `prototypes/a3-low-code/dify/`. O DSL v1 pronto para importar e o passo a passo estão nessa pasta |
 | Observabilidade | Executions (cada nó, entrada, saída e tempo) | Logs & Annotations e trace por execução, com os trechos recuperados |
 
 Antes de cada exportação ir ao Git: conferir que não há chave, e-mail ou URL privada no arquivo.
