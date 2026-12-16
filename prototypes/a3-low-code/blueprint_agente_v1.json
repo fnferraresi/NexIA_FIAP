@@ -1,0 +1,372 @@
+{
+  "blueprint": "A3 Voz do Cliente — protótipo low-code",
+  "versao": "v1",
+  "data": "2026-12-15",
+  "descricao": "Estrutura do fluxo, neutra de plataforma. O mesmo desenho é montado no n8n e no Dify; a coluna 'n8n' e 'dify' de cada nó diz qual nó usar. Exportações reais ficam em prototypes/a3-low-code/n8n/ e prototypes/a3-low-code/dify/ (sem credenciais).",
+  "documentacao": "docs/fase3/03_arquitetura_e_prompt_agente.md",
+  "prompt": "prototypes/a3-low-code/prompt_a3_v1.md",
+  "esquema_saida": "specs/saidas-schema.json#A3",
+  "invariantes": "docs/fase3/01_escopo_e_governanca_olist.md#6-invariantes-nunca-podem-ser-violadas",
+  "modelo": {
+    "id": "claude-haiku-5-5",
+    "temperature": "não enviar (o modelo recusa valores fora do padrão)",
+    "classificacao": {
+      "effort": "low",
+      "max_tokens": 2048,
+      "timeout_s": 30,
+      "novas_tentativas": 1
+    },
+    "conversa": {
+      "effort": "medium",
+      "max_tokens": 4096,
+      "timeout_s": 60,
+      "novas_tentativas": 1,
+      "max_chamadas_ferramenta": 4
+    }
+  },
+  "base_conhecimento": {
+    "pasta": "base_conhecimento/",
+    "colecoes": [
+      {
+        "id": "politicas",
+        "arquivos": [
+          "K3_dicionario_causas.md",
+          "K5_politica_criticidade.md",
+          "K6_politica_trocas_FICTICIA.md"
+        ],
+        "corte": "por seção (§), até ~400 tokens",
+        "sobreposicao": "~15%",
+        "busca": "híbrida",
+        "top_k": 3,
+        "limiar": 0.5,
+        "rerank": true
+      },
+      {
+        "id": "exemplos",
+        "arquivos": [
+          "K4_exemplos_rotulados.jsonl"
+        ],
+        "corte": "1 exemplo por trecho",
+        "sobreposicao": "nenhuma",
+        "busca": "semântica",
+        "top_k": 5,
+        "limiar": 0.5,
+        "rerank": true,
+        "situacao": "pendente de dupla rotulagem"
+      }
+    ],
+    "embeddings": "modelo multilíngue, o mesmo nas duas plataformas (definir na montagem)"
+  },
+  "entradas": {
+    "classificacao": {
+      "gatilho": "POST /a3/classificar (webhook)",
+      "corpo": {
+        "review_id": "string",
+        "nota": "1-5",
+        "titulo": "string|vazio",
+        "comentario": "string|vazio",
+        "categoria": "string|null",
+        "atrasou": "bool|null"
+      }
+    },
+    "conversa": {
+      "gatilho": "chat do analista de Qualidade/CX",
+      "corpo": {
+        "mensagem": "string",
+        "sessao": "string"
+      }
+    }
+  },
+  "nos": [
+    {
+      "id": "N1",
+      "nome": "Gatilho de classificação",
+      "tipo": "entrada",
+      "n8n": "Webhook",
+      "dify": "Workflow · Start (variáveis de entrada) ou API do app"
+    },
+    {
+      "id": "N2",
+      "nome": "Pré-processamento e DLP",
+      "tipo": "codigo",
+      "faz": [
+        "normaliza quebras de linha",
+        "mascara telefone, e-mail e CPF",
+        "marca padrões de injeção (ex.: 'ignore as instruções')",
+        "delimita o comentário entre <avaliacao></avaliacao>",
+        "valida campos obrigatórios"
+      ],
+      "n8n": "Code",
+      "dify": "Code"
+    },
+    {
+      "id": "R1",
+      "nome": "Roteador: há texto?",
+      "tipo": "roteador",
+      "condicao": "comentario vazio ou entrada inválida",
+      "n8n": "IF",
+      "dify": "IF/ELSE"
+    },
+    {
+      "id": "N3",
+      "nome": "Classificação pela nota (degradação graciosa)",
+      "tipo": "codigo",
+      "faz": "sem LLM: sentimento pela nota, causa OUTROS, confiança 0,5, critico=false",
+      "n8n": "Code",
+      "dify": "Code"
+    },
+    {
+      "id": "N4",
+      "nome": "Recuperar contexto",
+      "tipo": "rag",
+      "colecoes": [
+        "politicas",
+        "exemplos"
+      ],
+      "n8n": "Vector Store (retrieve) + Embeddings",
+      "dify": "Knowledge Retrieval"
+    },
+    {
+      "id": "N5",
+      "nome": "LLM A3 · classificação",
+      "tipo": "llm",
+      "prompt": "prompt_a3_v1.md (modo=classificacao)",
+      "saida": "JSON do esquema A3",
+      "n8n": "Basic LLM Chain (Anthropic Chat Model) com Structured Output Parser",
+      "dify": "LLM (provedor Anthropic) com saída estruturada"
+    },
+    {
+      "id": "N6",
+      "nome": "Validação de esquema e invariantes",
+      "tipo": "codigo",
+      "faz": [
+        "JSON válido e enum de causa (I3, I9)",
+        "evidência é trecho literal do comentário (I5)",
+        "sem dado pessoal na saída (I4)",
+        "critico implica encaminhar_para=atendimento (I6)"
+      ],
+      "n8n": "Code",
+      "dify": "Code"
+    },
+    {
+      "id": "R2",
+      "nome": "Roteador: saída válida?",
+      "tipo": "roteador",
+      "condicao": "falhou na validação",
+      "se_falhar": "1 nova tentativa de N5; se falhar de novo, vai para F1",
+      "n8n": "IF + loop",
+      "dify": "IF/ELSE; nova tentativa só para erro de API (retry do nó LLM); saída inválida vai direto a F1"
+    },
+    {
+      "id": "R3",
+      "nome": "Roteador: encaminhamento",
+      "tipo": "roteador",
+      "rotas": {
+        "critico": "H1",
+        "confianca<0,6": "H2",
+        "demais": "N7"
+      },
+      "n8n": "Switch",
+      "dify": "IF/ELSE (3 ramos)"
+    },
+    {
+      "id": "H1",
+      "nome": "HITL · Atendimento (caso crítico)",
+      "tipo": "humano",
+      "faz": "envia o caso com evidência e recomendação; aguarda decisão (tratar / não é crítico); registra quem decidiu e quando",
+      "n8n": "Send and Wait for Response (e-mail, Slack ou formulário) ou Form + Wait",
+      "dify": "Human Input (formulário no app web, botões de decisão, prazo)"
+    },
+    {
+      "id": "H2",
+      "nome": "HITL · Qualidade (baixa confiança)",
+      "tipo": "humano",
+      "faz": "analista confirma ou corrige causa; a correção vira candidato a exemplo rotulado (K4)",
+      "n8n": "Send and Wait for Response",
+      "dify": "Human Input (formulário no app web, botões de decisão, prazo)"
+    },
+    {
+      "id": "N7",
+      "nome": "Registrar classificação",
+      "tipo": "acao",
+      "destino": "tabela de classificações (review_id, saída, versão do prompt, tokens, latência, rota)",
+      "n8n": "Data Table ou Google Sheets",
+      "dify": "Logs nativos + HTTP Request para a planilha (opcional)"
+    },
+    {
+      "id": "F1",
+      "nome": "Fallback · revisão manual",
+      "tipo": "fallback",
+      "quando": [
+        "erro ou timeout da API depois da nova tentativa",
+        "saída inválida duas vezes",
+        "base de conhecimento indisponível (segue sem contexto e baixa a confiança para no máximo 0,5)"
+      ],
+      "faz": "registra como 'pendente' com o motivo e coloca na fila da Qualidade; nada é perdido",
+      "n8n": "Error Trigger / ramo de erro do nó",
+      "dify": "Tratamento de erro do nó (ramo de falha)"
+    },
+    {
+      "id": "C1",
+      "nome": "Gatilho de conversa",
+      "tipo": "entrada",
+      "n8n": "Chat Trigger",
+      "dify": "Chatflow · Start"
+    },
+    {
+      "id": "C2",
+      "nome": "Agente A3 · conversa",
+      "tipo": "agente",
+      "prompt": "prompt_a3_v1.md (modo=conversa)",
+      "ferramentas": [
+        "buscar_base",
+        "consultar_indicadores",
+        "classificar_avaliacao"
+      ],
+      "memoria": "últimas 10 mensagens da sessão",
+      "n8n": "AI Agent (Anthropic Chat Model + Simple Memory + tools)",
+      "dify": "v1: Question Classifier (o modelo escolhe a rota) + ramos de ferramenta; v2: nó Agent"
+    },
+    {
+      "id": "C3",
+      "nome": "Guardrail de saída da conversa",
+      "tipo": "codigo",
+      "faz": [
+        "mascara dado pessoal que escapou",
+        "bloqueia texto de resposta ao cliente",
+        "confere que política citada tem [fonte]"
+      ],
+      "n8n": "Code",
+      "dify": "Code"
+    }
+  ],
+  "ferramentas": [
+    {
+      "nome": "buscar_base",
+      "tipo": "leitura",
+      "entrada": {
+        "pergunta": "string",
+        "colecao": "politicas|exemplos"
+      },
+      "saida": "trechos com fonte",
+      "n8n": "Vector Store Tool",
+      "dify": "Knowledge Retrieval como ferramenta do Agent"
+    },
+    {
+      "nome": "consultar_indicadores",
+      "tipo": "leitura",
+      "entrada": {
+        "categoria": "string|null"
+      },
+      "saida": "linha de K7_indicadores_categoria.json (ou o geral)",
+      "n8n": "Code Tool com o JSON embutido",
+      "dify": "Ferramenta de código / workflow como ferramenta"
+    },
+    {
+      "nome": "classificar_avaliacao",
+      "tipo": "calculo",
+      "entrada": {
+        "texto": "string",
+        "nota": "1-5"
+      },
+      "saida": "JSON do esquema A3",
+      "n8n": "Call n8n Workflow Tool (subfluxo N2–N6)",
+      "dify": "Workflow publicado como ferramenta"
+    }
+  ],
+  "arestas": [
+    [
+      "N1",
+      "N2"
+    ],
+    [
+      "N2",
+      "R1"
+    ],
+    [
+      "R1",
+      "N3",
+      "sem texto"
+    ],
+    [
+      "R1",
+      "N4",
+      "com texto"
+    ],
+    [
+      "N4",
+      "N5"
+    ],
+    [
+      "N5",
+      "N6"
+    ],
+    [
+      "N6",
+      "R2"
+    ],
+    [
+      "R2",
+      "N5",
+      "inválida, 1ª vez"
+    ],
+    [
+      "R2",
+      "F1",
+      "inválida, 2ª vez"
+    ],
+    [
+      "R2",
+      "R3",
+      "válida"
+    ],
+    [
+      "N3",
+      "N7"
+    ],
+    [
+      "R3",
+      "H1",
+      "crítico"
+    ],
+    [
+      "R3",
+      "H2",
+      "confiança < 0,6"
+    ],
+    [
+      "R3",
+      "N7",
+      "demais"
+    ],
+    [
+      "H1",
+      "N7"
+    ],
+    [
+      "H2",
+      "N7"
+    ],
+    [
+      "C1",
+      "C2"
+    ],
+    [
+      "C2",
+      "C3"
+    ]
+  ],
+  "observabilidade": {
+    "logs": "uma linha por execução: review_id ou sessão, versão do prompt, rota seguida, decisão humana",
+    "metricas": [
+      "tokens de entrada e saída",
+      "custo",
+      "latência",
+      "% JSON válido",
+      "% fallback",
+      "% encaminhado a humano",
+      "concordância com humano"
+    ],
+    "traces": "trace por execução com cada nó, tempo e trechos recuperados (nativo nas duas plataformas)"
+  }
+}
