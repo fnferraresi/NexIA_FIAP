@@ -1000,19 +1000,19 @@ workflow:
         form_content: '## Caso crítico para o Atendimento (prazo 24 h)
 
 
-          **Avaliação:** {#pre.review_id#} · nota {#pre.nota#}
+          **Avaliação:** {{#pre.review_id#}} · nota {{#pre.nota#}}
 
 
-          **Texto (mascarado):** {#pre.comentario_limpo#}
+          **Texto (mascarado):** {{#pre.comentario_limpo#}}
 
 
-          **Causa sugerida:** {#val.causa#} · confiança {#val.confianca#}
+          **Causa sugerida:** {{#val.causa#}} · confiança {{#val.confianca#}}
 
 
-          **Evidência:** {#val.evidencia#}
+          **Evidência:** {{#val.evidencia#}}
 
 
-          **Justificativa do agente:** {#val.justificativa#}
+          **Justificativa do agente:** {{#val.justificativa#}}
 
 
           O agente não toma ações sobre o cliente. Confirme se o caso é crítico.'
@@ -1080,19 +1080,19 @@ workflow:
         form_content: '## Revisão da Qualidade (confiança abaixo de 0,6)
 
 
-          **Avaliação:** {#pre.review_id#} · nota {#pre.nota#}
+          **Avaliação:** {{#pre.review_id#}} · nota {{#pre.nota#}}
 
 
-          **Texto (mascarado):** {#pre.comentario_limpo#}
+          **Texto (mascarado):** {{#pre.comentario_limpo#}}
 
 
-          **Causa sugerida:** {#val.causa#} · confiança {#val.confianca#}
+          **Causa sugerida:** {{#val.causa#}} · confiança {{#val.confianca#}}
 
 
-          **Evidência:** {#val.evidencia#}
+          **Evidência:** {{#val.evidencia#}}
 
 
-          **Justificativa do agente:** {#val.justificativa#}
+          **Justificativa do agente:** {{#val.justificativa#}}
 
 
           A causa sugerida está correta? Se não, a correção vira candidata a exemplo rotulado (K4).'
