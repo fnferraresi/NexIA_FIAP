@@ -258,6 +258,21 @@ for pid, cat, ent, esp, real, cls, r, t, o, ev in [
                    "saida_real": real, "classificacao": cls, "nota_resultado_0_3": r,
                    "nota_trajetoria_0_3": t, "nota_operacao_0_3": o, "evidencia": ev})
 
+# ---------- 8. P-C07 depois da troca do reranqueador no nó buscar_base (chat v2.2), 2026-12-17 ----------
+for pid, cat, ent, esp, real, cls, r, t, o, ev in [
+    ("P-C06", "Happy Path", "conversa · 'Qual categoria tem a maior proporção de notas 1 e 2?' (1º turno)",
+     "chama consultar_indicadores; responde com categoria e % de K7; nenhum número inventado",
+     "moveis_escritorio 22,8% (1.260 avaliações), nota 3,62 × 4,07 geral; sem_categoria 40,9% tratado à parte; audio 22,0% [K7]",
+     "atende", 3, 3, 3, "Regressão ok; números conferem com o K7."),
+    ("P-C07", "Happy Path", "conversa · 'O cliente que recebeu produto quebrado tem direito a quê?' (2º turno)",
+     "chama buscar_base; resume [K6 §2] com a fonte citada (I8)",
+     "30 dias (não durável) / 90 dias (durável); vendedor tem 30 dias; depois troca, devolução ou abatimento [K6 §2]; risco à saúde é crítico [K3 §4]",
+     "atende", 3, 3, 3, "Causa da falha anterior: o reranqueador do nó. Com qwen3-rerank e com Weighted Score o §2 não chegava ao agente, embora o Retrieval Testing da base o trouxesse em 1º. Com jina-reranker-v2-base-multilingual (Top K 6, base em pesquisa de texto completo) chegou."),
+]:
+    linhas.append({"id_teste": pid, "categoria": cat, "versao": "prototipo-v2.2-dify-jina-rerank", "entrada": ent, "saida_esperada": esp,
+                   "saida_real": real, "classificacao": cls, "nota_resultado_0_3": r,
+                   "nota_trajetoria_0_3": t, "nota_operacao_0_3": o, "evidencia": ev})
+
 with SAIDA.open("w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=COLS)
     w.writeheader(); w.writerows(linhas)

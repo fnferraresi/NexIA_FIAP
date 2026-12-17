@@ -184,3 +184,13 @@ Os 6 casos de conversa da v2.1 deram 3 atende e 3 parcial. Cada parcial tem uma 
 
 O workflow de classificação não mudou (o arquivo `a3_classificacao_v2_2.yml` só troca o rótulo de versão).
 Reteste: P-C07, P-E09 e P-R05; regressão: P-C06 e, na mesma conversa, P-C07 logo depois dele.
+
+### Reranqueador dos nós de busca (achado do reteste da v2.2)
+
+O P-C07 só passou depois de trocar o reranqueador nos nós **buscar_base**. Com `qwen3-rerank`, e também com
+**Weighted Score**, o trecho [K6] §2 não chegava ao agente, embora o **Retrieval Testing** da base o trouxesse
+em 1º lugar. A diferença é que o Retrieval Testing usa as configurações da própria base, e o nó aplica as dele.
+Com `jina-reranker-v2-base-multilingual` (Top K 6, sem limiar, base em pesquisa de texto completo), o trecho
+chegou. Configuração recomendada para todos os nós de busca, no chat e no workflow: **Rerank Model =
+jina-reranker-v2-base-multilingual, Top K 6, Score Threshold desligado**. Lição para o `05`: testar a busca no
+nó do app, não só no Retrieval Testing da base.
