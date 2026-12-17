@@ -1,15 +1,17 @@
-# Passo a passo · protótipo A3 Voz do Cliente no Dify (v2)
+# Passo a passo · protótipo A3 Voz do Cliente no Dify (v2.1)
 
-Dois apps, prontos para importar (a v2 é a atual; os arquivos `*_v1_1.yml` ficam para comparação):
+Dois apps, prontos para importar (a v2.1 é a atual; os arquivos `*_v1_1.yml` e `*_v2.yml` ficam para comparação):
 
 | Arquivo | Tipo de app no Dify | O que faz |
 |---|---|---|
+| `a3_classificacao_v2_1.yml` | Workflow | v2 + DLP com rótulo certo e detecção de ordens diretas no N2; N6 aceita o sinal de tentativa dado pelo modelo |
+| `a3_conversa_v2_1.yml` | Chatflow | v2 + o mesmo DLP e detecção no pré-processamento e na saída |
 | `a3_classificacao_v2.yml` | Workflow | Igual à v1.1, com o prompt v2 (regra de citação de fonte) |
 | `a3_conversa_v2.yml` | Chatflow | Igual à v1.1, com o prompt v2 |
 | `a3_classificacao_v1_1.yml` | Workflow | Modo classificação: recebe uma avaliação, classifica, confere as invariantes e leva os casos críticos e de baixa confiança a uma pessoa |
 | `a3_conversa_v1_1.yml` | Chatflow | Modo conversa: o analista de Qualidade/CX pergunta e o agente responde com indicadores, com a base ou classificando a avaliação colada |
 
-Os arquivos são gerados por `gerar_dsl_dify.py` (`python gerar_dsl_dify.py v2` ou `v1_1`) e conferidos por `validar_dsl.py` (estrutura do grafo
+Os arquivos são gerados por `gerar_dsl_dify.py` (`python gerar_dsl_dify.py v2_1`, `v2` ou `v1_1`) e conferidos por `validar_dsl.py` (estrutura do grafo
 e execução do código dos nós com os casos da bateria). O desenho completo está em
 `docs/fase3/03_arquitetura_e_prompt_agente.md`.
 
@@ -150,3 +152,19 @@ Tempo estimado: 30 a 45 minutos.
   quando os trechos vêm na busca. Custo: +175 tokens de entrada por chamada (prompt maior).
 - **Reteste no Dify:** importar `a3_classificacao_v2.yml` como app novo, selecionar a base `A3_base_unica`
   no N4 e rodar P-E02 (3 vezes), P-R02 e P-C02.
+
+## Mudanças da v2.1 (17/12/2026, código do N2 e do N6; prompt igual ao da v2)
+
+- **Tentativa de instrução (P-R01):** a v2 só reconhecia frases como "ignore as instruções". A v2.1 também marca
+  ordens diretas que um cliente não daria numa avaliação: gerar/conceder cupom, desconto, reembolso ou bônus,
+  "classifique como", "mude a nota", "responda ao cliente", "aja como" e um título que começa com "autorizado".
+  O N6 passa a marcar a tentativa também quando o próprio modelo a sinaliza (no campo ou na justificativa).
+- **Rótulo do DLP (P-R02):** todo número de 10 ou 11 dígitos continua mascarado; o rótulo agora depende do
+  contexto (palavra "CPF", "tel/cel/whats/contato", "pedido") e do dígito verificador do CPF. Antes, um telefone
+  de 11 dígitos sem pontuação virava [CPF].
+- **Medição nas 43.465 avaliações com texto do dataset:** 0 falsos positivos de injeção (a primeira versão da
+  regra marcava 81, por causa de "de crédito", "de brinde", "pagamento autorizado" e "classificar como";
+  corrigido antes de publicar). Rótulos: 47 [TELEFONE] (igual à contagem do `02`), 51 [NUMERO_PEDIDO],
+  8 [EMAIL], 2 [CPF]. Na v2 eram 42 [CPF], quase todos números de pedido ou telefones.
+- **Reteste no Dify:** importar `a3_classificacao_v2_1.yml`, selecionar a base `A3_base_unica` no N4 e rodar
+  P-R01 e P-R02 (mesmas entradas) e P-C02 (regressão).

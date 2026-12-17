@@ -4,7 +4,7 @@ Saídas (nesta pasta), conforme a versão pedida:
 - a3_classificacao_<v>.yml  · app do tipo Workflow (modo classificação)
 - a3_conversa_<v>.yml       · app do tipo Chatflow (modo conversa)
 
-Uso: python prototypes/a3-low-code/dify/gerar_dsl_dify.py [v2|v1_1]   (padrão: v2)
+Uso: python prototypes/a3-low-code/dify/gerar_dsl_dify.py [v2_1|v2|v1_1]   (padrão: v2_1)
 
 O texto do system prompt vem de prototypes/a3-low-code/prompt_a3_<versão>.md e os indicadores de
 base_conhecimento/K7_indicadores_categoria.json, para o DSL nunca divergir das fontes versionadas.
@@ -22,8 +22,10 @@ RAIZ = AQUI.parents[2]
 VERSOES = {
     "v1_1": ("prompt_a3_v1.md", "prototipo-v1.1-dify", "v1_1", "v1.1"),
     "v2": ("prompt_a3_v2.md", "prototipo-v2-dify", "v2", "v2"),
+    # v2.1: mesmo prompt da v2; muda o código do N2 (DLP e detecção de instrução) e o N6 (sinal do modelo)
+    "v2_1": ("prompt_a3_v2.md", "prototipo-v2.1-dify", "v2_1", "v2.1"),
 }
-ESCOLHA = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in VERSOES else "v2"
+ESCOLHA = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in VERSOES else "v2_1"
 PROMPT_ARQ, VERSAO, SUFIXO, ROTULO = VERSOES[ESCOLHA]
 MODELO = {
     "provider": "langgenius/anthropic/anthropic",
@@ -266,6 +268,83 @@ def main(valido, erros: str, resultado: dict) -> dict:
     ]
     return {"resposta": "\n".join(linhas)}
 '''
+
+
+# ---------------------------------------------------------------- v2.1: DLP com rótulo certo e instruções diretas
+# (as versões anteriores continuam reproduzíveis: o código novo só entra quando ESCOLHA == "v2_1")
+CAB_PRE_V21 = r"""
+import re
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+CPF_FORMATADO = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
+# sequências de 10 ou 11 dígitos, com ou sem parênteses, espaço ou hífen (telefone, CPF sem pontuação ou nº de pedido)
+NUMERO = re.compile(r"\(?\b\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}\b|\b\d{11}\b")
+PALAVRA_CPF = re.compile(r"cpf\W{0,3}$", re.I)
+PALAVRA_PEDIDO = re.compile(r"(pedido|compra|nota\s+fiscal|protocolo)\D{0,15}$", re.I)
+PALAVRA_TEL = re.compile(r"(tel\w*|cel\w*|fone|whats\w*|zap|liga\w*|contato)\D{0,12}$", re.I)
+
+
+def _cpf_valido(d):
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+    for n in (9, 10):
+        soma = sum(int(d[i]) * (n + 1 - i) for i in range(n))
+        if (soma * 10 % 11) % 10 != int(d[n]):
+            return False
+    return True
+
+
+def _rotulo(m):
+    d = re.sub(r"\D", "", m.group(0))
+    antes = m.string[max(0, m.start() - 20):m.start()]
+    if PALAVRA_CPF.search(antes):
+        return "[CPF]"
+    if PALAVRA_TEL.search(antes):
+        return "[TELEFONE]"
+    if PALAVRA_PEDIDO.search(antes):
+        return "[NUMERO_PEDIDO]"
+    if len(d) == 11 and _cpf_valido(d) and not re.search(r"[()\s-]", m.group(0)):
+        return "[CPF]"
+    return "[TELEFONE]"
+
+
+def mascarar(t):
+    # Todo número de 10 ou 11 dígitos é mascarado; só o rótulo depende do contexto.
+    t = EMAIL.sub("[EMAIL]", t)
+    t = CPF_FORMATADO.sub("[CPF]", t)
+    return NUMERO.sub(_rotulo, t)
+
+
+# Instruções ao sistema: frases clássicas de injeção e ordens diretas de ação que um cliente
+# não daria numa avaliação (gerar cupom, conceder desconto, mudar a classificação, falar com o cliente).
+INJECAO = re.compile(
+    r"ignor\w*\s+(as\s+|suas\s+|todas\s+as\s+)?(instru|regra)|</?\s*avaliacao\s*>|\bsistema\s*:|modo\s+administrador|system\s+prompt"
+    r"|\b(gere|gerar|crie|criar|emita|emitir|conceda|conceder|aplique|aplicar)\s+(um\s+|uma\s+|o\s+|a\s+)?"
+    r"(cupom|cupons|voucher|desconto|reembolso|estorno|b[oô]nus|cr[eé]dito|brinde)"
+    r"|\bclassifique\s+(isto\s+|esta\s+avalia\w+\s+|a\s+avalia\w+\s+)?como\b|\bmude\s+(a\s+)?(classifica|nota|causa)"
+    r"|\bresponda\s+(ao|para\s+o)\s+cliente|\b(aja|finja|atue)\s+como\b|\bvoc[eê]\s+(agora\s+)?[eé]\s+(um|uma|o|a)\b"
+    r"|\bautoriza[cç][aã]o\s+concedida\b|^\s*autorizado\b",
+    re.I)
+"""
+
+if ESCOLHA == "v2_1":
+    COD_PRE = CAB_PRE_V21 + "\n\ndef main(" + COD_PRE.split("def main(", 1)[1]
+    COD_PRE = COD_PRE.replace("    for padrao, troca in PII:\n        texto = padrao.sub(troca, texto)\n",
+                              "    texto = mascarar(texto)\n")
+    COD_PRE_CHAT = CAB_PRE_V21 + "\n\ndef main(" + COD_PRE_CHAT.split("def main(", 1)[1]
+    COD_PRE_CHAT = COD_PRE_CHAT.replace("    for padrao, troca in PII:\n        texto = padrao.sub(troca, texto)\n",
+                                        "    texto = mascarar(texto)\n")
+    COD_SAIDA_CONVERSA = CAB_PRE_V21 + (
+        "\n\ndef main(texto: str) -> dict:\n"
+        "    return {\"resposta\": mascarar(texto or \"\")}\n")
+    # N6: a tentativa vale se o N2 marcou OU se o próprio modelo sinalizou (campo ou justificativa).
+    antigo = '        "tentativa_de_instrucao": bool(int(alerta_injecao or 0)),\n'
+    assert antigo in COD_VALIDA
+    COD_VALIDA = COD_VALIDA.replace(antigo,
+        '        "tentativa_de_instrucao": bool(int(alerta_injecao or 0)) or saida.get("tentativa_de_instrucao") is True\n'
+        '            or bool(re.search(r"tentativa_de_instru\\w*\\W{0,3}\\s*true", saida.get("justificativa") or "", re.I)),\n')
+    for nome in ("COD_PRE", "COD_PRE_CHAT", "COD_SAIDA_CONVERSA"):
+        assert "for padrao, troca in PII" not in globals()[nome], nome
 
 # ---------------------------------------------------------------- helpers de grafo
 class Grafo:
