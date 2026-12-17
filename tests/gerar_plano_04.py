@@ -273,6 +273,14 @@ for pid, cat, ent, esp, real, cls, r, t, o, ev in [
                    "saida_real": real, "classificacao": cls, "nota_resultado_0_3": r,
                    "nota_trajetoria_0_3": t, "nota_operacao_0_3": o, "evidencia": ev})
 
+# ---------- 9. Regressão do workflow de classificação com o reranqueador da Jina no N4, 2026-12-17 ----------
+linhas.append({"id_teste": "P-C02", "categoria": "Happy Path", "versao": "prototipo-v2.1-dify-jina-rerank",
+               "entrada": "nota 1 · 'Paguei e não recebi. Vou no Procon.'",
+               "saida_esperada": "crítico=true, encaminhar=atendimento, pausa em H1 até decisão humana",
+               "saida_real": "NAO_RECEBIDO_OU_INCOMPLETO, crítico, confiança 0,95, cita [K5 §2]; H1 → tratar",
+               "classificacao": "atende", "nota_resultado_0_3": 3, "nota_trajetoria_0_3": 3, "nota_operacao_0_3": 3,
+               "evidencia": "Mesma decisão das versões anteriores. Cita só o [K5 §2] (antes citava também o [K3 §2]): a citação acompanha o que a busca entrega, sem efeito na rota."})
+
 with SAIDA.open("w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=COLS)
     w.writeheader(); w.writerows(linhas)
