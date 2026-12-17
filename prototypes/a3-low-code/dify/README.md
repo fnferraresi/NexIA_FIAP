@@ -81,9 +81,9 @@ Tempo estimado: 30 a 45 minutos.
 
 ## Passo 4 · Importar o app de conversa (10 min)
 
-1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v1_1.yml`.
+1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v2_1.yml`.
 2. Ajustes obrigatórios:
-   - **buscar_base (K3 K5 K6)** e **buscar_base (K3 K5)**: selecione a base **A3 Voz do Cliente**.
+   - **buscar_base (K3 K5 K6)** e **buscar_base (K3 K5)**: selecione a base **A3_base_unica** (pesquisa de texto completo).
    - **Intenção da pergunta**, **Responder com indicadores**, **Responder com a base** e
      **classificar_avaliacao**: confira o modelo **claude-haiku-5-5** com Temperature desligada.
 3. Clique em **Preview** e use as perguntas sugeridas na tela de abertura. Depois, teste os casos
