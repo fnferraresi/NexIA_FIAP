@@ -25,7 +25,7 @@ def nos_por_id(d):
     return {n["id"]: n for n in d["workflow"]["graph"]["nodes"]}
 
 
-for arq in ["a3_classificacao_v1_1.yml", "a3_conversa_v1_1.yml"]:
+for arq in ["a3_classificacao_v1_1.yml", "a3_conversa_v1_1.yml", "a3_classificacao_v2.yml", "a3_conversa_v2.yml"]:
     d = yaml.safe_load((AQUI / arq).read_text(encoding="utf-8"))
     nos = nos_por_id(d)
     arestas = d["workflow"]["graph"]["edges"]
@@ -72,7 +72,7 @@ for arq in ["a3_classificacao_v1_1.yml", "a3_conversa_v1_1.yml"]:
     print(f"{arq}: {len(nos)} nós, {len(arestas)} arestas conferidos")
 
 # ---- execução dos nós de código do Workflow com casos reais da bateria
-d = yaml.safe_load((AQUI / "a3_classificacao_v1_1.yml").read_text(encoding="utf-8"))
+d = yaml.safe_load((AQUI / "a3_classificacao_v2.yml").read_text(encoding="utf-8"))
 nos = nos_por_id(d)
 
 

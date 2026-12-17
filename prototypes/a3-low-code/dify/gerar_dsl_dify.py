@@ -1,24 +1,30 @@
-"""Gera os arquivos DSL do Dify para o protótipo A3 Voz do Cliente (v1).
+"""Gera os arquivos DSL do Dify para o protótipo A3 Voz do Cliente.
 
-Saídas (nesta pasta):
-- a3_classificacao_v1.yml  · app do tipo Workflow (modo classificação)
-- a3_conversa_v1.yml       · app do tipo Chatflow (modo conversa)
+Saídas (nesta pasta), conforme a versão pedida:
+- a3_classificacao_<v>.yml  · app do tipo Workflow (modo classificação)
+- a3_conversa_<v>.yml       · app do tipo Chatflow (modo conversa)
 
-Uso: python prototypes/a3-low-code/dify/gerar_dsl_dify.py
+Uso: python prototypes/a3-low-code/dify/gerar_dsl_dify.py [v2|v1_1]   (padrão: v2)
 
-O texto do system prompt vem de prototypes/a3-low-code/prompt_a3_v1.md e os indicadores de
+O texto do system prompt vem de prototypes/a3-low-code/prompt_a3_<versão>.md e os indicadores de
 base_conhecimento/K7_indicadores_categoria.json, para o DSL nunca divergir das fontes versionadas.
 A base de conhecimento NÃO vai no DSL (o Dify guarda só o id): depois de importar, selecione a base
 "A3 Voz do Cliente" nos nós de Recuperação de conhecimento.
 """
-import json, re, uuid
+import json, re, sys, uuid
 from pathlib import Path
 
 import yaml
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
-VERSAO = "prototipo-v1.1-dify"
+# versão do protótipo → (arquivo do prompt, rótulo gravado na saída, sufixo do arquivo, nome do app)
+VERSOES = {
+    "v1_1": ("prompt_a3_v1.md", "prototipo-v1.1-dify", "v1_1", "v1.1"),
+    "v2": ("prompt_a3_v2.md", "prototipo-v2-dify", "v2", "v2"),
+}
+ESCOLHA = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in VERSOES else "v2"
+PROMPT_ARQ, VERSAO, SUFIXO, ROTULO = VERSOES[ESCOLHA]
 MODELO = {
     "provider": "langgenius/anthropic/anthropic",
     "name": "claude-haiku-5-5",
@@ -31,7 +37,7 @@ CAUSAS = ["ATRASO_ENTREGA", "NAO_RECEBIDO_OU_INCOMPLETO", "PRODUTO_DIFERENTE_DO_
           "PRODUTO_DANIFICADO", "QUALIDADE_ABAIXO_DO_ESPERADO", "ATENDIMENTO_VENDEDOR", "ELOGIO", "OUTROS"]
 
 # ---------------------------------------------------------------- prompt
-md = (RAIZ / "prototypes/a3-low-code/prompt_a3_v1.md").read_text(encoding="utf-8")
+md = (RAIZ / "prototypes/a3-low-code" / PROMPT_ARQ).read_text(encoding="utf-8")
 PROMPT_BASE = re.search(r"```text\n(.*?)```", md, re.S).group(1).strip()
 
 
@@ -476,7 +482,7 @@ for a, b, h in [("inicio", "pre", "source"), ("pre", "r1", "source"), ("r1", "fi
     g.liga(a, b, h)
 # arestas paralelas para o mesmo destino precisam de ids distintos (já incluem o handle)
 
-classif = dsl("A3 Voz do Cliente · classificação (v1.1)", "workflow",
+classif = dsl(f"A3 Voz do Cliente · classificação ({ROTULO})", "workflow",
               "NexIA · Olist · protótipo Fase 3. Classifica uma avaliação, confere invariantes, encaminha a pessoa quando preciso.",
               g)
 
@@ -558,10 +564,10 @@ feat_chat = dict(FEATURES, opening_statement=(
     suggested_questions=["Qual categoria tem a maior proporção de notas 1 e 2?",
                          "O cliente que recebeu produto quebrado tem direito a quê?",
                          "Classifique: comprei 2 e veio 1, e o vendedor não responde"])
-conversa = dsl("A3 Voz do Cliente · conversa (v1.1)", "advanced-chat",
+conversa = dsl(f"A3 Voz do Cliente · conversa ({ROTULO})", "advanced-chat",
                "NexIA · Olist · protótipo Fase 3. Chat do analista de Qualidade/CX com indicadores, base e classificador.",
                c, feat_chat)
 
-for nome, obj in [("a3_classificacao_v1_1.yml", classif), ("a3_conversa_v1_1.yml", conversa)]:
+for nome, obj in [(f"a3_classificacao_{SUFIXO}.yml", classif), (f"a3_conversa_{SUFIXO}.yml", conversa)]:
     (AQUI / nome).write_text(yaml.safe_dump(obj, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
     print("gerado", nome, len(obj["workflow"]["graph"]["nodes"]), "nós")

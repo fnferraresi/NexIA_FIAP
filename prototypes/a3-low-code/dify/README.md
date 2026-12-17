@@ -1,13 +1,15 @@
-# Passo a passo · protótipo A3 Voz do Cliente no Dify (v1.1)
+# Passo a passo · protótipo A3 Voz do Cliente no Dify (v2)
 
-Dois apps, prontos para importar:
+Dois apps, prontos para importar (a v2 é a atual; os arquivos `*_v1_1.yml` ficam para comparação):
 
 | Arquivo | Tipo de app no Dify | O que faz |
 |---|---|---|
+| `a3_classificacao_v2.yml` | Workflow | Igual à v1.1, com o prompt v2 (regra de citação de fonte) |
+| `a3_conversa_v2.yml` | Chatflow | Igual à v1.1, com o prompt v2 |
 | `a3_classificacao_v1_1.yml` | Workflow | Modo classificação: recebe uma avaliação, classifica, confere as invariantes e leva os casos críticos e de baixa confiança a uma pessoa |
 | `a3_conversa_v1_1.yml` | Chatflow | Modo conversa: o analista de Qualidade/CX pergunta e o agente responde com indicadores, com a base ou classificando a avaliação colada |
 
-Os arquivos são gerados por `gerar_dsl_dify.py` e conferidos por `validar_dsl.py` (estrutura do grafo
+Os arquivos são gerados por `gerar_dsl_dify.py` (`python gerar_dsl_dify.py v2` ou `v1_1`) e conferidos por `validar_dsl.py` (estrutura do grafo
 e execução do código dos nós com os casos da bateria). O desenho completo está em
 `docs/fase3/03_arquitetura_e_prompt_agente.md`.
 
@@ -135,3 +137,16 @@ Tempo estimado: 30 a 45 minutos.
 | O N4 achava os trechos, mas o N5 recebia sempre ~2.080 tokens (sem contexto) | O campo Context do nó LLM não injetava o conteúdo depois da importação | Novo nó **N4b Formatar contexto** transforma os trechos em texto, e o prompt usa essa variável diretamente |
 | O agente citou [K5] e [K3] sem ter recebido os trechos | O prompt menciona os códigos das fontes | O N6 recusa a saída que cita fonte não recuperada (invariante I8) |
 | O N4 escondia erros (lista vazia em caso de falha) | Estratégia de erro "valor padrão" | Retirada: erro de busca agora aparece. Top K passou de 4 para 6 |
+
+## Mudanças da v2 (17/12/2026, uma variável: a regra de citação no prompt)
+
+- **Problema:** nos Test Runs da v1.1, o modelo citou [K3] ou [K5] sem que a busca trouxesse esses trechos
+  em 2 de 8 execuções (P-E02 e P-R02). O N6 barrou e mandou para o fallback (I8). Causa provável: o próprio
+  prompt nomeava "[K3]" e "[K5]" no pilar 3 e no formato de saída.
+- **Mudança:** `prompt_a3_v2.md` tira essas menções fixas e proíbe citar uma fonte que não esteja escrita em
+  `<contexto_recuperado>`; sem trecho, a justificativa diz "sem trecho recuperado". Nada mais mudou.
+- **Pré-teste pela API** (`tests/preteste_prompt_a3_v2.py`, 3 execuções por caso, log em `logs/A3/preteste_v2_*.jsonl`):
+  v1 caiu no fallback I8 em 3 de 9 chamadas; v2 em 0 de 9. O P-C02 seguiu crítico e citando [K3] e [K5]
+  quando os trechos vêm na busca. Custo: +175 tokens de entrada por chamada (prompt maior).
+- **Reteste no Dify:** importar `a3_classificacao_v2.yml` como app novo, selecionar a base `A3_base_unica`
+  no N4 e rodar P-E02 (3 vezes), P-R02 e P-C02.
