@@ -11,7 +11,7 @@ base_conhecimento/K7_indicadores_categoria.json, para o DSL nunca divergir das f
 A base de conhecimento NÃO vai no DSL (o Dify guarda só o id): depois de importar, selecione a base
 "A3 Voz do Cliente" nos nós de Recuperação de conhecimento.
 """
-import json, re
+import json, re, uuid
 from pathlib import Path
 
 import yaml
@@ -300,7 +300,7 @@ def code(titulo, codigo, entradas, saidas, desc=""):
 
 
 def cond(var_sel, op, valor, var_type):
-    return {"id": f"c-{'-'.join(var_sel)}-{op}", "varType": var_type, "variable_selector": var_sel,
+    return {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, "nexia-a3/" + "/".join(var_sel) + op + str(valor))), "varType": var_type, "variable_selector": var_sel,
             "comparison_operator": op, "value": valor}
 
 
@@ -351,7 +351,7 @@ def fim(titulo, saidas):
 def humano(titulo, texto, acoes, horas):
     return {
         "title": titulo, "type": "human-input",
-        "delivery_methods": [{"enabled": True, "id": f"web-{titulo[:10]}", "type": "webapp"}],
+        "delivery_methods": [{"enabled": True, "id": str(uuid.uuid5(uuid.NAMESPACE_URL, "nexia-a3/" + titulo)), "type": "webapp"}],
         "form_content": texto, "inputs": [],
         "timeout": horas, "timeout_unit": "hour",
         "user_actions": [{"button_style": "primary" if i == 0 else "default", "id": a, "title": t}

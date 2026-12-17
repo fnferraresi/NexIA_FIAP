@@ -52,6 +52,12 @@ for arq in ["a3_classificacao_v1_1.yml", "a3_conversa_v1_1.yml"]:
             for cl in dt["classes"]:
                 checa((n["id"], cl["id"]) in saidas, f"{arq}: classe {cl['id']} sem saída")
         if dt["type"] == "human-input":
+            import uuid as _u
+            for m in dt["delivery_methods"]:
+                try:
+                    _u.UUID(m["id"])
+                except ValueError:
+                    falhas.append(f"{arq}: {dt['title']} delivery_method id não é UUID")
             for a in [u["id"] for u in dt["user_actions"]] + ["__timeout"]:
                 checa((n["id"], a) in saidas, f"{arq}: {dt['title']} sem saída para {a}")
         if dt["type"] == "llm":

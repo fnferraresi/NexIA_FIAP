@@ -434,7 +434,7 @@ workflow:
           id: invalida
           logical_operator: and
           conditions:
-          - id: c-pre-entrada_valida-=
+          - id: b7816493-3a59-5d4b-8f12-8fe1a2812f6e
             varType: number
             variable_selector:
             - pre
@@ -445,7 +445,7 @@ workflow:
           id: sem_texto
           logical_operator: and
           conditions:
-          - id: c-pre-tem_texto-=
+          - id: 4c7f9425-2d55-5103-a67f-573b5d7012a0
             varType: number
             variable_selector:
             - pre
@@ -879,7 +879,7 @@ workflow:
           id: invalida
           logical_operator: and
           conditions:
-          - id: c-val-valido-=
+          - id: e891cdb7-dab1-5c3a-b7f5-e5052c214716
             varType: number
             variable_selector:
             - val
@@ -890,7 +890,7 @@ workflow:
           id: critico
           logical_operator: and
           conditions:
-          - id: c-val-rota-is
+          - id: 78a5dd66-c459-524a-a202-c3c7bc5561a2
             varType: string
             variable_selector:
             - val
@@ -901,7 +901,7 @@ workflow:
           id: qualidade
           logical_operator: and
           conditions:
-          - id: c-val-rota-is
+          - id: b4025c69-5b31-58cd-ad4f-e441d869583d
             varType: string
             variable_selector:
             - val
@@ -995,7 +995,7 @@ workflow:
         type: human-input
         delivery_methods:
         - enabled: true
-          id: web-H1 Atendim
+          id: 8258b815-ee66-5416-9891-20e4ffaca46b
           type: webapp
         form_content: '## Caso crítico para o Atendimento (prazo 24 h)
 
@@ -1075,7 +1075,7 @@ workflow:
         type: human-input
         delivery_methods:
         - enabled: true
-          id: web-H2 Qualida
+          id: 5f791e5a-3ecc-56a4-a62d-afe8b4a6e099
           type: webapp
         form_content: '## Revisão da Qualidade (confiança abaixo de 0,6)
 
