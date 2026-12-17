@@ -7,7 +7,8 @@ Lei 8.078/1990). Não é a política oficial da Olist. Dono: Atendimento · Vers
 O cliente pode desistir da compra em até 7 dias corridos a contar do recebimento, sem precisar
 justificar (CDC, art. 49). Os valores pagos, inclusive o frete, são devolvidos.
 
-## [K6] §2 Produto com defeito (vício)
+## [K6] §2 Produto com defeito, quebrado ou danificado (vício)
+Vale para produto que chegou quebrado, danificado, avariado, amassado, trincado ou que não funciona.
 O cliente tem 30 dias para reclamar de defeito aparente em produto não durável e 90 dias em produto
 durável, contados da entrega (CDC, art. 26). O vendedor tem até 30 dias para resolver; se não resolver,
 o cliente escolhe entre troca por outro produto, devolução do valor ou abatimento do preço (CDC, art. 18).

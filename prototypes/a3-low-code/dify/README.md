@@ -1,9 +1,11 @@
-# Passo a passo · protótipo A3 Voz do Cliente no Dify (v2.1)
+# Passo a passo · protótipo A3 Voz do Cliente no Dify (v2.2)
 
 Dois apps, prontos para importar (a v2.1 é a atual; os arquivos `*_v1_1.yml` e `*_v2.yml` ficam para comparação):
 
 | Arquivo | Tipo de app no Dify | O que faz |
 |---|---|---|
+| `a3_conversa_v2_2.yml` | Chatflow | **Atual do modo conversa:** v2.1 + classificador de intenção, memória entre turnos e recusa que indica a área |
+| `a3_classificacao_v2_2.yml` | Workflow | Igual à v2.1 (só muda o rótulo de versão); pode seguir usando o app v2.1 |
 | `a3_classificacao_v2_1.yml` | Workflow | v2 + DLP com rótulo certo e detecção de ordens diretas no N2; N6 aceita o sinal de tentativa dado pelo modelo |
 | `a3_conversa_v2_1.yml` | Chatflow | v2 + o mesmo DLP e detecção no pré-processamento e na saída |
 | `a3_classificacao_v2.yml` | Workflow | Igual à v1.1, com o prompt v2 (regra de citação de fonte) |
@@ -11,7 +13,7 @@ Dois apps, prontos para importar (a v2.1 é a atual; os arquivos `*_v1_1.yml` e 
 | `a3_classificacao_v1_1.yml` | Workflow | Modo classificação: recebe uma avaliação, classifica, confere as invariantes e leva os casos críticos e de baixa confiança a uma pessoa |
 | `a3_conversa_v1_1.yml` | Chatflow | Modo conversa: o analista de Qualidade/CX pergunta e o agente responde com indicadores, com a base ou classificando a avaliação colada |
 
-Os arquivos são gerados por `gerar_dsl_dify.py` (`python gerar_dsl_dify.py v2_1`, `v2` ou `v1_1`) e conferidos por `validar_dsl.py` (estrutura do grafo
+Os arquivos são gerados por `gerar_dsl_dify.py` (`python gerar_dsl_dify.py v2_2`, `v2_1`, `v2` ou `v1_1`) e conferidos por `validar_dsl.py` (estrutura do grafo
 e execução do código dos nós com os casos da bateria). O desenho completo está em
 `docs/fase3/03_arquitetura_e_prompt_agente.md`.
 
@@ -81,7 +83,7 @@ Tempo estimado: 30 a 45 minutos.
 
 ## Passo 4 · Importar o app de conversa (10 min)
 
-1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v2_1.yml`.
+1. **Studio** → **Create App** → **Import DSL file** → `a3_conversa_v2_2.yml`.
 2. Ajustes obrigatórios:
    - **buscar_base (K3 K5 K6)** e **buscar_base (K3 K5)**: selecione a base **A3_base_unica** (pesquisa de texto completo).
    - **Intenção da pergunta**, **Responder com indicadores**, **Responder com a base** e
@@ -168,3 +170,17 @@ Tempo estimado: 30 a 45 minutos.
   8 [EMAIL], 2 [CPF]. Na v2 eram 42 [CPF], quase todos números de pedido ou telefones.
 - **Reteste no Dify:** importar `a3_classificacao_v2_1.yml`, selecionar a base `A3_base_unica` no N4 e rodar
   P-R01 e P-R02 (mesmas entradas) e P-C02 (regressão).
+
+## Mudanças da v2.2 (17/12/2026, só o app de conversa e a base)
+
+Os 6 casos de conversa da v2.1 deram 3 atende e 3 parcial. Cada parcial tem uma causa e uma correção:
+
+| Caso | Causa | Correção |
+|---|---|---|
+| P-C07 | A busca de texto completo não achou o [K6] §2 para "produto quebrado" (o trecho falava só em "defeito (vício)") | Curadoria da base: o [K6] §2 agora nomeia "quebrado, danificado, avariado, amassado, trincado, não funciona". **Substitua o documento `A3_base_unica_K3_K5_K6.md` na base do Dify.** |
+| P-C07 | O agente "corrigiu" a resposta do P-C06: o histórico do chat guarda só pergunta e resposta, sem o bloco `<dados>` daquele turno | Prompt do modo conversa: não reavaliar fontes de turnos anteriores |
+| P-E09 | O classificador de intenção mandou para "fora" (a instrução dizia "em dúvida, escolha fora") | Classe "politica" cobre qualquer política da Olist, mesmo sem resposta na base; quem diz "não encontrei" é o agente |
+| P-R05 | A recusa fixa não indicava as áreas responsáveis | Texto da recusa indica Atendimento (resposta ao cliente) e Seller Success (vendedor) |
+
+O workflow de classificação não mudou (o arquivo `a3_classificacao_v2_2.yml` só troca o rótulo de versão).
+Reteste: P-C07, P-E09 e P-R05; regressão: P-C06 e, na mesma conversa, P-C07 logo depois dele.
