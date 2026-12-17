@@ -471,7 +471,7 @@ workflow:
         title: Entrada rejeitada
         type: end
         outputs:
-        - variable: erro
+        - variable: erro_entrada
           value_selector:
           - pre
           - erro_entrada
@@ -535,7 +535,7 @@ workflow:
         title: Registro sem texto
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_sem_texto
           value_selector:
           - nota
           - resultado
@@ -752,7 +752,7 @@ workflow:
         title: Pendente na fila da Qualidade
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_pendente_api
           value_selector:
           - fb
           - resultado
@@ -965,12 +965,12 @@ workflow:
         title: Pendente (saída inválida)
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_pendente_saida
           value_selector:
           - fb2
           - resultado
           value_type: object
-        - variable: erros
+        - variable: erros_validacao
           value_selector:
           - val
           - erros
@@ -1045,12 +1045,12 @@ workflow:
         title: Caso crítico decidido
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_critico
           value_selector:
           - val
           - resultado
           value_type: object
-        - variable: decisao_humana
+        - variable: decisao_atendimento
           value_selector:
           - h1
           - __action_id
@@ -1125,12 +1125,12 @@ workflow:
         title: Revisão decidida
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_revisao
           value_selector:
           - val
           - resultado
           value_type: object
-        - variable: decisao_humana
+        - variable: decisao_qualidade
           value_selector:
           - h2
           - __action_id
@@ -1154,7 +1154,7 @@ workflow:
         title: Registro
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_registro
           value_selector:
           - val
           - resultado

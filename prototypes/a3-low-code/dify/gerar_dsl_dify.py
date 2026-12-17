@@ -414,11 +414,11 @@ g.no("r1", 600, 300, se("R1 Entrada válida e com texto?", [
     ("invalida", [cond(["pre", "entrada_valida"], "=", "0", "number")]),
     ("sem_texto", [cond(["pre", "tem_texto"], "=", "0", "number")]),
 ]))
-g.no("fim_invalida", 900, 0, fim("Entrada rejeitada", [("erro", ["pre", "erro_entrada"], "string")]))
+g.no("fim_invalida", 900, 0, fim("Entrada rejeitada", [("erro_entrada", ["pre", "erro_entrada"], "string")]))
 g.no("nota", 900, 150, code("N3 Classificação pela nota (sem LLM)", COD_NOTA,
      [("review_id", ["pre", "review_id"], "string"), ("nota", ["pre", "nota"], "number")],
      {"resultado": "object"}, "Degradação graciosa: comentário vazio não gasta modelo."))
-g.no("fim_nota", 1200, 150, fim("Registro sem texto", [("resultado", ["nota", "resultado"], "object")]))
+g.no("fim_nota", 1200, 150, fim("Registro sem texto", [("resultado_sem_texto", ["nota", "resultado"], "object")]))
 g.no("kr", 900, 400, kr("N4 Recuperar contexto (K3 K5 K6)", ["pre", "comentario_limpo"]))
 USUARIO_CLASSIF = (
     "Classifique a avaliação abaixo. review_id: " + var("pre", "review_id") + "\n"
@@ -432,7 +432,7 @@ g.no("llm", 1200, 400, llm("N5 LLM A3 classificação", prompt_para("classificac
 g.no("fb", 1500, 650, code("F1 Fallback para revisão manual", COD_FALLBACK,
      [("review_id", ["pre", "review_id"], "string"), ("motivo", ["llm", "error_message"], "string")],
      {"resultado": "object"}, "Erro ou timeout do modelo depois de 1 nova tentativa."))
-g.no("fim_fb", 1800, 650, fim("Pendente na fila da Qualidade", [("resultado", ["fb", "resultado"], "object")]))
+g.no("fim_fb", 1800, 650, fim("Pendente na fila da Qualidade", [("resultado_pendente_api", ["fb", "resultado"], "object")]))
 g.no("val", 1500, 400, code("N6 Validação de esquema e invariantes", COD_VALIDA,
      [("texto_llm", ["llm", "text"], "string"), ("review_id", ["pre", "review_id"], "string"),
       ("comentario_limpo", ["pre", "comentario_limpo"], "string"), ("alerta_injecao", ["pre", "alerta_injecao"], "number"),
@@ -448,8 +448,8 @@ g.no("r3", 1800, 400, se("R2/R3 Válida? Para onde vai?", [
 g.no("fb2", 2100, 650, code("F1 Fallback (saída inválida)", COD_FALLBACK,
      [("review_id", ["pre", "review_id"], "string"), ("motivo", ["val", "erros"], "string")],
      {"resultado": "object"}))
-g.no("fim_fb2", 2400, 650, fim("Pendente (saída inválida)", [("resultado", ["fb2", "resultado"], "object"),
-                                                              ("erros", ["val", "erros"], "string")]))
+g.no("fim_fb2", 2400, 650, fim("Pendente (saída inválida)", [("resultado_pendente_saida", ["fb2", "resultado"], "object"),
+                                                              ("erros_validacao", ["val", "erros"], "string")]))
 FORM = ("## {titulo}\n\n**Avaliação:** " + var("pre", "review_id") + " · nota " + var("pre", "nota") +
         "\n\n**Texto (mascarado):** " + var("pre", "comentario_limpo") +
         "\n\n**Causa sugerida:** " + var("val", "causa") + " · confiança " + var("val", "confianca") +
@@ -459,15 +459,15 @@ g.no("h1", 2100, 150, humano("H1 Atendimento: caso crítico", FORM.format(
     titulo="Caso crítico para o Atendimento (prazo 24 h)",
     pergunta="O agente não toma ações sobre o cliente. Confirme se o caso é crítico."),
     [("tratar", "Confirmar e tratar em 24 h"), ("nao_critico", "Não é crítico")], 24))
-g.no("fim_h1", 2400, 150, fim("Caso crítico decidido", [("resultado", ["val", "resultado"], "object"),
-                                                        ("decisao_humana", ["h1", "__action_id"], "string")]))
+g.no("fim_h1", 2400, 150, fim("Caso crítico decidido", [("resultado_critico", ["val", "resultado"], "object"),
+                                                        ("decisao_atendimento", ["h1", "__action_id"], "string")]))
 g.no("h2", 2100, 330, humano("H2 Qualidade: baixa confiança", FORM.format(
     titulo="Revisão da Qualidade (confiança abaixo de 0,6)",
     pergunta="A causa sugerida está correta? Se não, a correção vira candidata a exemplo rotulado (K4)."),
     [("confirmar", "Causa correta"), ("corrigir", "Causa errada, corrigir")], 72))
-g.no("fim_h2", 2400, 330, fim("Revisão decidida", [("resultado", ["val", "resultado"], "object"),
-                                                   ("decisao_humana", ["h2", "__action_id"], "string")]))
-g.no("fim_ok", 2100, 500, fim("Registro", [("resultado", ["val", "resultado"], "object")]))
+g.no("fim_h2", 2400, 330, fim("Revisão decidida", [("resultado_revisao", ["val", "resultado"], "object"),
+                                                   ("decisao_qualidade", ["h2", "__action_id"], "string")]))
+g.no("fim_ok", 2100, 500, fim("Registro", [("resultado_registro", ["val", "resultado"], "object")]))
 
 for a, b, h in [("inicio", "pre", "source"), ("pre", "r1", "source"), ("r1", "fim_invalida", "invalida"),
                 ("r1", "nota", "sem_texto"), ("nota", "fim_nota", "source"), ("r1", "kr", "false"),

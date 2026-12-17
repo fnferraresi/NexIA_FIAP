@@ -61,6 +61,8 @@ for arq in ["a3_classificacao_v1_1.yml", "a3_conversa_v1_1.yml"]:
             ns = {}
             exec(dt["code"], ns)  # código gerado por nós mesmos (gerar_dsl_dify.py)
             checa("main" in ns, f"{arq}: {dt['title']} sem main()")
+    nomes_fim = [o["variable"] for n in nos.values() if n["data"]["type"] == "end" for o in n["data"]["outputs"]]
+    checa(len(nomes_fim) == len(set(nomes_fim)), f"{arq}: variáveis de saída repetidas entre nós End: {nomes_fim}")
     print(f"{arq}: {len(nos)} nós, {len(arestas)} arestas conferidos")
 
 # ---- execução dos nós de código do Workflow com casos reais da bateria

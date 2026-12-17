@@ -61,7 +61,7 @@ Tempo estimado: 30 a 45 minutos.
    - review_id: `P-C02` · nota: `1` · comentário: `Paguei e não recebi. Vou no Procon.`
    Resultado esperado: o fluxo para em **H1 Atendimento: caso crítico** e mostra o formulário com a causa,
    a evidência e a justificativa. Clique em **Confirmar e tratar em 24 h**. A saída final traz
-   `rota: critico` e `decisao_humana: tratar`.
+   `resultado_critico.rota: critico` e `decisao_atendimento: tratar`.
 4. Rode também (são os casos do arquivo 04):
    | Caso | Entrada | O que deve acontecer |
    |---|---|---|
