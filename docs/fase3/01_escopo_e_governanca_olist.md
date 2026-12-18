@@ -9,7 +9,7 @@
 |---|---|---|
 | Agente prototipado | **A3 Voz do Cliente** | Segundo maior score AI-RICE (31.000), já passou em todas as metas automáticas da bateria (47/47) e é o que melhor mostra contexto, guardrails e interação na prática. |
 | Plataformas | **n8n e Dify**, com o mesmo prompt, a mesma base e a mesma bateria | Comparar uma plataforma de automação (n8n: webhook, fila, aprovação humana) com uma plataforma de aplicação LLM (Dify: base de conhecimento, chat, logs). A comparação vira parte da avaliação crítica. |
-| Modelo | Claude Haiku 5.5 | Mesma qualidade do Opus 5.5 nas métricas do A3 (seção 8.5) a cerca de 1/40 do custo. |
+| Modelo | Claude Haiku 5.5 | Mesma qualidade do Opus 5.5 nas métricas do A3 (seção 8.5) a cerca de 1/35 do custo. |
 | A1 Guardião de Entregas | Fica fora do protótipo low-code nesta fase | O teste definitivo do A1 depende de eventos de rastreio que o dataset não tem (seção 8.5). Continua validado pela bateria em Python. |
 | Fora do escopo | Integração com sistemas reais da Olist, resposta pública ao cliente, punição de vendedor | Pedido do enunciado e alçadas da seção 7.2 do relatório. |
 

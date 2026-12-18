@@ -117,7 +117,7 @@ async function icone(Comp, cor, tam = 256) {
   s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Evolução" });
   s.addText("Do diagnóstico ao agente funcionando", { placeholder: "title" });
   const fases = [
-    ["Fase 1", "Diagnóstico", "Análise dos dados da Olist e proposta de 7 agentes em 3 ondas", fa.FaSearch, false],
+    ["Fase 1", "Diagnóstico", "Análise dos dados da Olist e mapa de 6 agentes em 3 pilares", fa.FaSearch, false],
     ["Fase 2", "Desenho", "3 agentes priorizados (AI-RICE), prompts testados em 131 casos", fa.FaDraftingCompass, false],
     ["Fase 3", "Protótipo", "A3 Voz do Cliente no Dify, com base de conhecimento, testes e custos", fa.FaRocket, true],
   ];
@@ -133,7 +133,7 @@ async function icone(Comp, cor, tam = 256) {
     s.addText(desc, { x: x + 0.2, y: 3.4, w: 2.6, h: 1.0, fontSize: 14, color: C.text1, align: "center", valign: "top",
       margin: 0, isTextBox: true, objectName: fase + " descrição" });
   }
-  s.addNotes("Na Fase 1, diagnosticamos os dados e propusemos sete agentes. Na Fase 2, priorizamos três e testamos os prompts em 131 casos. Na Fase 3, construímos o protótipo do A3, Voz do Cliente, em uma plataforma low-code, com base de conhecimento e testes.");
+  s.addNotes("Na Fase 1, diagnosticamos os dados e desenhamos um mapa de seis agentes. Na Fase 2, priorizamos três e testamos os prompts em 131 casos. Na Fase 3, construímos o protótipo do A3, Voz do Cliente, em uma plataforma low-code, com base de conhecimento e testes.");
 
   // ---------- 4. Como funciona
   pres.addSection({ title: "Agente" });

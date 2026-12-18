@@ -36,7 +36,7 @@ que cresce é a de classificar, registrar e encaminhar. A decisão continua com 
 
 | Versão | Quando | Mudanças (uma variável por rodada de teste) | Evidência que motiva |
 |---|---|---|---|
-| v3 | Etapa 0 | Ajustar o texto do K3 para não chamar de "sinal crítico" o que é do K5; revisar o sentimento quando o texto é só uma instrução; testar a saída estruturada do modelo (JSON forçado) | Pendências do `05` |
+| v3 | Etapa 0 | Ajustar o texto do K3 para não chamar de "sinal crítico" o que é do K5; revisar o sentimento quando o texto é só uma instrução; ligar no Dify a saída estruturada do modelo (JSON forçado), já validada na bateria Python com 131 de 131 JSON válidos | Pendências do `05` |
 | v4 | Etapas 1 e 2 | Exemplos rotulados (K4) na busca; nó Agent no chat com as três ferramentas e no máximo 4 chamadas por pergunta; retestar a busca vetorial com embeddings da Jina | Rotulagem da etapa 1; desenho do `03` |
 | v5 | Etapa 3 | Integração com os sistemas da Olist: gatilho na publicação da avaliação, filas reais do Atendimento e da Qualidade, painel de indicadores, rastreamento ligado a uma ferramenta de observabilidade | Exigência do piloto |
 | v6 | Etapa 4 | Alerta de padrão emergente (K5 §5) por categoria e vendedor, enviado ao Seller Success como informação, nunca como punição | Objetivo de 48 h |
@@ -47,10 +47,10 @@ Toda versão nova roda a bateria de regressão antes de entrar (`04`), e o P-C02
 
 | Horizonte | Agente | Situação hoje | Próximo passo |
 |---|---|---|---|
-| H1 · Agora (0–3 meses) | A3 Voz do Cliente | Protótipo low-code testado no Dify | Etapas 0 a 3 acima |
-| H1 · Agora (0–3 meses) | A1 Guardião de Entregas | Prompt v2.3 com bateria de 54 casos (recall 72%, alarme falso 20% com Haiku) | Protótipo low-code no n8n, que combina bem com a varredura periódica e as regras determinísticas da tool de risco; calibrar o limiar até recall ≥ 85% (meta proposta) |
-| H2 · Em seguida (3–9 meses) | A5 Retenção e Recompra | Prompt e bateria de 30 casos | Começa depois do A3 em escala, porque usa as causas classificadas por ele para escolher a abordagem |
-| H2 e H3 | A2, A4, A6 e A7 | Desenhados nas Fases 1 e 2 | Ordem pelo AI-RICE da Fase 2, reavaliada com o que o A1 e o A3 ensinarem sobre custo e esforço real |
+| Agora (meses 1–4) | A3 Voz do Cliente | Protótipo low-code testado no Dify | Etapas 0 a 3 acima |
+| Agora (meses 1–4) | A1 Guardião de Entregas | Prompt v2.3 com bateria de 54 casos (recall 72%, alarme falso 20% com Haiku) | Protótipo low-code no n8n, que combina bem com a varredura periódica e as regras determinísticas da tool de risco; calibrar o limiar até recall ≥ 85% (meta proposta) |
+| Em seguida (meses 5–8) | A5 Retenção e Recompra (piloto) | Prompt e bateria de 30 casos | Começa depois do A3 em escala, porque usa as causas classificadas por ele para escolher a abordagem |
+| Em seguida (meses 5–8) e Mais tarde (meses 9–12) | A4 (em seguida); A2 e A6 (mais tarde) | Desenhados na Fase 2 (mapa de seis agentes, A1 a A6) | Ordem pelo AI-RICE da Fase 2, reavaliada com o que o A1 e o A3 ensinarem sobre custo e esforço real |
 
 O A3 vem primeiro porque é o de menor risco: ele **não age sobre clientes nem vendedores**, só classifica e
 encaminha. É o melhor agente para a Olist aprender a operar IA com pessoas no circuito antes de dar mais

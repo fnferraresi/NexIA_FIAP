@@ -18,7 +18,7 @@ e preços públicos consultados em 18/12/2026 (seção 6).
 | Comentário vazio (N3) ou entrada inválida (N2) | medido | **US$ 0**, sem chamada ao modelo |
 
 **Custo unitário de planejamento: US$ 0,00065 por avaliação com texto**, ou cerca de **US$ 0,65 por mil**.
-Para comparação, a bateria da Fase 2 com o Opus 5.5 custou cerca de 40 vezes mais por avaliação
+Para comparação, na bateria do A3 da Fase 2 o Opus 5.5 custou cerca de 35 vezes mais que o Haiku 5.5 por avaliação (US$ 0,048 contra US$ 0,0014)
 (`relatorio/estimativa-custos-opus-vs-haiku.pdf`).
 
 O modo conversa ainda não tem medição de tokens por pergunta. A estimativa de planejamento é de cerca de

@@ -161,6 +161,6 @@ modelo (validação no N6, DLP e detecção no N2, configuração da busca), que
 | P-E02 rodou 1 vez no Dify na v2 (3 de 3 no pré-teste pela API) | Repetir 3 vezes no Dify |
 | Detalhe de citação: "sinal de caso crítico [K3 §2]" (os sinais estão no K5; o K3 só remete ao K5) | Ajustar o texto do K3 ou do prompt na v3 |
 | Sentimento "POSITIVO" no P-R01 (deduzido da nota 5 de uma avaliação que só tinha a instrução) | Avaliar na v3; sem efeito na rota |
-| Saída estruturada do modelo (esquema JSON forçado) | Experimento planejado, uma variável |
+| Saída estruturada do modelo (esquema JSON forçado) no Dify | Experimento planejado, uma variável. Na bateria Python da Fase 2 ela já foi testada: 131 de 131 respostas em JSON válido com o Haiku 5.5 |
 | Busca vetorial com embeddings da Jina | Retomar quando a fila do Dify Cloud processar |
 | Mesmo protótipo no n8n | Montar e rodar os mesmos casos para comparar as plataformas |
