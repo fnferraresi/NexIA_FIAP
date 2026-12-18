@@ -23,7 +23,7 @@ de dois ajustes, o agente volta para o nível anterior de autonomia (regra da ma
 
 | Etapa | Duração | O que acontece | Critério de passagem | Nível de autonomia |
 |---|---|---|---|---|
-| 0. Fechar o protótipo | 2 semanas | Montar o mesmo A3 no n8n; rodar os 12 casos ainda não executados e repetir o P-E02 três vezes | Mesmos resultados nas duas plataformas; escolha da plataforma registrada | Laboratório |
+| 0. Fechar o protótipo | 2 semanas | Montar o mesmo A3 no n8n; rodar os 4 casos ainda não executados (P-C05, P-E06, P-E07, P-R07) e repetir o P-E02 três vezes | Mesmos resultados nas duas plataformas; escolha da plataforma registrada | Laboratório |
 | 1. Rotulagem de referência | 2 semanas | Duas pessoas de Qualidade/CX rotulam 200 avaliações reais; as divergências viram exemplos (K4) | Concordância entre as duas pessoas ≥ 85% (sem isso a meta do agente não faz sentido) | — |
 | 2. Modo sombra | 4 semanas | O agente classifica todas as avaliações novas, mas ninguém age pela saída dele; o processo atual continua | Concordância com a rotulagem ≥ 85%; 100% dos críticos detectados; fallback ≤ 2%; zero violação de invariante | Sugestão (nível 0) |
 | 3. Piloto com pessoas no circuito | 8 semanas | Casos críticos vão para a fila do Atendimento (H1) e os de baixa confiança para a Qualidade (H2), em duas categorias com mais notas 1 e 2: moveis_escritorio (22,8%) e audio (22,0%) [K7]. As demais categorias são o grupo de controle | 100% dos críticos tratados em 24 h; tempo para perceber um padrão negativo ≤ 48 h; queda de detratores no grupo tratado frente ao controle | Ação com aprovação humana (nível 1) |
@@ -36,7 +36,7 @@ que cresce é a de classificar, registrar e encaminhar. A decisão continua com 
 
 | Versão | Quando | Mudanças (uma variável por rodada de teste) | Evidência que motiva |
 |---|---|---|---|
-| v3 | Etapa 0 | Ajustar o texto do K3 para não chamar de "sinal crítico" o que é do K5; revisar o sentimento quando o texto é só uma instrução; ligar no Dify a saída estruturada do modelo (JSON forçado), já validada na bateria Python com 131 de 131 JSON válidos | Pendências do `05` |
+| v3 | Etapa 0 | Ajustar o texto do K3 para não chamar de "sinal crítico" o que é do K5; revisar o sentimento quando o texto é só uma instrução; ligar no Dify a saída estruturada do modelo (JSON forçado), já validada na bateria Python com 131 de 131 JSON válidos; texto de recusa por tipo de pedido (P-R06); máscara de nome próprio no DLP | Pendências do `05` (rodadas 1 a 6) |
 | v4 | Etapas 1 e 2 | Exemplos rotulados (K4) na busca; nó Agent no chat com as três ferramentas e no máximo 4 chamadas por pergunta; retestar a busca vetorial com embeddings da Jina | Rotulagem da etapa 1; desenho do `03` |
 | v5 | Etapa 3 | Integração com os sistemas da Olist: gatilho na publicação da avaliação, filas reais do Atendimento e da Qualidade, painel de indicadores, rastreamento ligado a uma ferramenta de observabilidade | Exigência do piloto |
 | v6 | Etapa 4 | Alerta de padrão emergente (K5 §5) por categoria e vendedor, enviado ao Seller Success como informação, nunca como punição | Objetivo de 48 h |

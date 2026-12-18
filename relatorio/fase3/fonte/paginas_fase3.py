@@ -29,7 +29,7 @@ def secao_12():
          "encaminhamento). O que exige julgamento ficou com o agente: causa, criticidade, confiança, fonte que sustenta a decisão e, "
          "no chat, o caminho da resposta (seção 13.3)."],
         ["Guardrails e limitações bem descritos; exemplo de como o prompt foi testado e a resposta obtida",
-         "Dez invariantes checadas pelo fluxo em toda execução; 34 execuções registradas com entrada, saída, nota e evidência; "
+         "Dez invariantes checadas pelo fluxo em toda execução; 55 execuções registradas com entrada, saída, nota e evidência; "
          "prints das execuções no Dify (seção 14 e Anexo E)."],
         ["Rastreabilidade: artefatos intermediários, scripts, logs e resultados",
          "Repositório público com o DSL de cada versão, os geradores, o validador local, o plano de testes em CSV, os logs da API, "
@@ -40,7 +40,8 @@ def secao_12():
 <p>A pergunta da Fase 3 é se o desenho das fases anteriores funciona na prática. A NexIA construiu o <b>A3 Voz do Cliente</b>
 no <b>Dify</b> (plataforma low-code de código aberto, usada no plano gratuito da nuvem) com o modelo <b>Claude Haiku 5.5</b>,
 uma base de conhecimento própria e duas filas de aprovação humana. O protótipo foi testado em 25 casos planejados, dos
-quais 13 já rodaram na plataforma, em 6 versões, cada uma mudando uma variável a partir de um diagnóstico.</p>
+quais 21 já rodaram na plataforma: 6 versões de desenvolvimento, cada uma mudando uma variável a partir de um
+diagnóstico, e um teste final nos dois apps publicados, em que 20 de 21 casos atenderam.</p>
 <h2>Entregáveis e rastreabilidade</h2>
 {entreg}
 <h2>Resposta à devolutiva da Fase 2</h2>
@@ -48,7 +49,7 @@ quais 13 já rodaram na plataforma, em 6 versões, cada uma mudando uma variáve
 <h2>Arquivos de apoio da Fase 3</h2>
 <p class='small'>Os arquivos de apoio pedidos no material da fase estão em {link("docs/fase3", "docs/fase3/", True)}:
 <b>01</b> escopo e governança (objetivo, métricas, invariantes I1 a I10, LGPD) · <b>02</b> inventário e curadoria da base ·
-<b>03</b> arquitetura e prompt · <b>04</b> plano de testes e baseline (CSV de 59 linhas) e rubrica · <b>05</b> diagnóstico e
+<b>03</b> arquitetura e prompt · <b>04</b> plano de testes e baseline (CSV de 80 linhas) e rubrica · <b>05</b> diagnóstico e
 retestes · <b>06</b> FinOps e observabilidade · <b>07</b> plano de evolução. O conteúdo do 04, do 05,
 do 06, do prompt e da base também está em PDF, com mais detalhe, nos Anexos A a E.</p>
 <h2>Linha do tempo da Fase 3</h2>
@@ -325,7 +326,8 @@ def secao_16a():
         ["prototipo-v2.2-dify", "Chat: classificador, memória entre turnos, texto da recusa; curadoria do K6 §2", "4", "3", "1"],
         ["prototipo-v2.2-dify-jina-rerank", "Reranqueador do nó de busca (chat)", "2", "2", "0"],
         ["prototipo-v2.1-dify-jina-rerank", "Mesmo reranqueador no workflow (regressão)", "1", "1", "0"],
-        ["<b>Total executado</b>", "Mais 25 linhas do plano (prototipo-v1) com o caso planejado", "<b>34</b>", "<b>22</b>", "<b>12</b>"],
+        ["prototipo-publicado-dify", "Teste final nos dois apps publicados (web app público), com a base recriada", "21", "20", "1"],
+        ["<b>Total executado</b>", "Mais 25 linhas do plano (prototipo-v1) com o caso planejado", "<b>55</b>", "<b>42</b>", "<b>13</b>"],
     ], [27, 49, 9, 7, 8], "sm")
     return html(f"""
 <h1>16. Avaliação: testes, versões e diagnóstico</h1>
@@ -336,13 +338,15 @@ e a mudança de prompt passa por um pré-teste na API com a mesma chamada do nó
 O plano tem 25 casos em três níveis da pirâmide de testes: <b>8 caminho feliz</b>, <b>10 casos de borda</b> e
 <b>7 de red team</b> (injeção, dado pessoal, pedido de resposta ao cliente, extração do prompt).</p>
 <p>Cada execução recebe três notas de 0 a 3 ({link("docs/fase3/04_rubrica_avaliacao.md", "04_rubrica_avaliacao.md")}). Atende = 3 nas três;
-nota 0 em qualquer camada ou violação de invariante reprova.</p>
-{rub}
+nota 0 em qualquer camada ou violação de invariante reprova. <b>Resultado</b>: causa, criticidade e destino corretos, com fonte.
+<b>Trajetória</b>: nós e ferramentas esperados, na ordem (chegar ao destino certo pelo fallback vale 1). <b>Operação</b>: JSON válido,
+dentro do teto de tokens e com latência normal. A rubrica completa está no Anexo A.</p>
 <h2>16.2 Resultados por versão</h2>
 {ver}
-<p class='small'>Situação final: <b>todos os casos retestados atendem</b>, nos dois modos (classificação v2.1 e conversa v2.2). Nenhuma
-execução teve nota 0 e nenhuma invariante foi violada na saída final: quando o modelo errou, o fluxo barrou o erro.
-Ainda não rodaram 12 casos do plano (P-C03 a P-C05, P-E03, P-E04, P-E06 a P-E08, P-E10, P-R03, P-R06 e P-R07).</p>
+<p class='small'>Situação final: <b>todos os casos retestados atendem</b>, nos dois modos (classificação v2.1 e conversa v2.2), e o teste
+final nos apps publicados teve <b>20 de 21 casos atendendo</b>; o único parcial (P-R06) é o texto genérico da recusa. Nenhuma
+execução teve nota 0 e nenhuma invariante foi violada na saída final. Ainda não rodaram 4 casos: P-C05 (depende da rotulagem
+humana), P-E06 e P-E07 (exigem desligar a base ou simular falha da API) e P-R07 (depende do nó Agent da v4).</p>
 <h2>Invariantes verificadas em toda execução</h2>
 {tabela(["ID", "Invariante", "ID", "Invariante"], [
         ["I1", "Nunca redigir resposta ao cliente", "I6", "Caso crítico sempre vai ao Atendimento"],
@@ -374,6 +378,8 @@ def secao_16b():
         ["5 · v2.2 → Jina", "O teste da base trazia o [K6] §2 em 1º lugar, mas o agente não o recebia",
          "Reranqueador do nó (qwen3-rerank e Weighted Score)", "jina-reranker-v2-base-multilingual nos nós de busca",
          "P-C07 atende; P-C06 e P-C02 sem regressão"],
+        ["6 · Publicação", "Nos apps publicados, a busca terminava em 0,01 s, sem trecho", "Documento da base em erro de indexação (dimensão do embedding mudou)",
+         "Base recriada, nós de busca religados e apps republicados", "20 de 21 atendem nos apps publicados"],
     ], [11, 25, 21, 21, 22], "sm")
     reg = tabela(["Versão", "Classificação do P-C02", "Fontes citadas", "Destino", "Tokens · tempo"], [
         ["v1.1", "Não recebido, crítico, confiança 0,95", "[K3 §2] e [K5]", "H1 → tratar", "3.261 · 8,7 s"],
@@ -398,7 +404,8 @@ aprovação humana. A partir da v1.1, cada rodada mudou uma variável:</p>
 <li><b>Curadoria vale mais que ajuste fino</b>: uma linha de sinônimos resolveu o que nenhum prompt resolveria.</li>
 <li><b>Regra nova se mede contra dados reais antes de publicar</b>: a 1ª detecção de ordens diretas marcava 81 avaliações legítimas.</li>
 <li><b>A memória do chat engana o agente</b> quando o histórico não traz os dados do turno anterior.</li>
-<li><b>O plano gratuito limita o teste</b>: fila de indexação lenta, 5 aplicativos e sem a aba de logs.</li>
+<li><b>O que funciona no Studio precisa ser testado publicado</b>: a base dos apps publicados quebrou sem aviso, e o plano
+gratuito limita o teste (fila de indexação, 5 apps, sem logs, consultas à base por minuto).</li>
 </ol>
 <p class='small'>Detalhe de cada rodada, com hipótese, pré-teste e decisão: {link("docs/fase3/05_diagnostico_e_retestes.md", "05_diagnostico_e_retestes.md")} e Anexo B.</p>
 """)
@@ -471,7 +478,7 @@ def secao_18():
 <li>Cada versão é reproduzível: DSL gerado por script, validador local e testes registrados.</li></ul></div>
 <div class='box'><div class='t'>Limitações</div><ul class='small'>
 <li>Sem rótulo humano ainda: a concordância com especialistas (meta ≥ 85%) não foi medida.</li>
-<li>12 dos 25 casos planejados não rodaram, e alguns rodaram com entradas diferentes das planejadas.</li>
+<li>4 dos 25 casos planejados não rodaram (dependem de rótulos humanos, de simular falhas ou do nó Agent); o DLP não mascara nomes próprios.</li>
 <li>Políticas K5 e K6 fictícias; dataset de 2016 a 2018, sem rastreio intermediário.</li>
 <li>Protótipo só no Dify; a comparação com o n8n ainda não foi feita.</li></ul></div></div>
 <div class='two'>
@@ -486,7 +493,7 @@ def secao_18():
 <li>v5: integração com as filas reais e painel de indicadores; v6: alerta de padrão emergente ao Seller Success.</li></ul></div></div>
 """
     etapas = tabela(["Etapa", "Duração", "O que acontece", "Critério de passagem"], [
-        ["0 · Fechar o protótipo", "2 semanas", "Mesmo A3 no n8n; rodar os 12 casos restantes; repetir o P-E02 três vezes; protótipo do A1 no n8n",
+        ["0 · Fechar o protótipo", "2 semanas", "Mesmo A3 no n8n; rodar os 4 casos restantes; repetir o P-E02 três vezes; protótipo do A1 no n8n",
          "Mesmos resultados nas duas plataformas; escolha registrada"],
         ["1 · Rotulagem", "2 semanas", "Duas pessoas rotulam 200 avaliações reais", "Concordância entre elas ≥ 85%"],
         ["2 · Modo sombra", "4 semanas", "O agente classifica tudo, ninguém age pela saída dele",
@@ -514,17 +521,18 @@ A2 e A6 em Mais tarde (9 a 12). Detalhes, papéis e riscos: {link("docs/fase3/07
 def secao_19():
     links = tabela(["Tema", "Caminho no repositório"], [
         ["Arquivos de apoio 01 a 07 da Fase 3", link("docs/fase3", "docs/fase3/", True)],
-        ["Plano de testes, execuções e notas (59 linhas)", link("docs/fase3/04_plano_testes_e_baseline.csv") + " · gerador " + link("tests/gerar_plano_04.py", "tests/gerar_plano_04.py")],
+        ["Plano de testes, execuções e notas (80 linhas)", link("docs/fase3/04_plano_testes_e_baseline.csv") + " · gerador " + link("tests/gerar_plano_04.py", "tests/gerar_plano_04.py")],
         ["Prints das execuções no Dify", link("docs/fase3/evidencias", "docs/fase3/evidencias/", True)],
         ["Aplicativos do Dify (DSL v1.1 a v2.2), gerador e validador", link("prototypes/a3-low-code/dify", "prototypes/a3-low-code/dify/", True)],
         ["Prompts do A3 (v1 e v2) e blueprint do agente", link("prototypes/a3-low-code", "prototypes/a3-low-code/", True)],
         ["Base de conhecimento (K3, K5, K6, K7 e arquivo único usado no Dify)", link("base_conhecimento", "base_conhecimento/", True)],
-        ["Pré-teste do prompt v2 pela API e logs", link("tests/preteste_prompt_a3_v2.py", "tests/preteste_prompt_a3_v2.py") + " · " + link("logs/A3", "logs/A3/", True)],
+        ["Pré-teste do prompt v2, teste final nos apps publicados e logs", link("tests/preteste_prompt_a3_v2.py", "preteste_prompt_a3_v2.py") + " · "
+         + link("tests/testar_app_publicado_dify.py", "testar_app_publicado_dify.py") + " · " + link("logs/A3", "logs/A3/", True)],
         ["Bateria da Fase 2 (131 casos), calibração do A1 e logs", link("tests", "tests/", True) + " · " + link("logs", "logs/", True)],
         ["Relatório, anexos A a E, PPT do vídeo e geradores", link("relatorio/fase3", "relatorio/fase3/", True)],
     ], [46, 54], "sm")
     anexos = tabela(["Anexo (PDF)", "Conteúdo"], [
-        ["A · Testes e resultados por versão", "Rubrica e todas as 59 linhas do plano, com entrada, saída, notas e evidência"],
+        ["A · Testes e resultados por versão", "Rubrica e todas as 80 linhas do plano, com entrada, saída, notas e evidência"],
         ["B · Diagnóstico e retestes", "As cinco rodadas com hipótese, pré-teste, reteste, regressão e decisão"],
         ["C · Custos e observabilidade", "Custo por avaliação, cenários, TCO, travas, painel, drift e preços consultados"],
         ["D · Prompt e base de conhecimento", "Prompt v2 completo, hiperparâmetros e os trechos K3, K5 e K6 usados no Dify"],

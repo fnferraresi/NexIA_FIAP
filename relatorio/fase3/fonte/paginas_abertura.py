@@ -100,7 +100,7 @@ pelo AI-RICE e testou os prompts em 131 casos com dados reais. A Fase 3 responde
 de conhecimento própria, aprovação humana nos casos críticos e um ciclo de testes documentado versão a versão.</p>
 <div class='kpis'>
  <div class='kpi'><span>Versões testadas no Dify</span><b>6</b><span>da v1.1 à v2.2, uma variável por rodada</span></div>
- <div class='kpi'><span>Casos retestados que atendem</span><b>100%</b><span>nota 3 em resultado, trajetória e operação</span></div>
+ <div class='kpi'><span>Teste final nos apps publicados</span><b>20 de 21</b><span>casos com nota 3 em resultado, trajetória e operação</span></div>
  <div class='kpi'><span>Custo por mil avaliações com texto</span><b>US$ 0,65</b><span>Claude Haiku 5.5, medido</span></div>
  <div class='kpi'><span>Avaliações sem custo de modelo</span><b>58%</b><span>sem comentário: classificadas pela nota</span></div>
 </div>

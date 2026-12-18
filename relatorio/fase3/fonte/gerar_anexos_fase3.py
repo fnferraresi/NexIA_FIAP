@@ -75,7 +75,7 @@ def anexo_a():
              f"operação (0 a 3). Linhas \"a_executar\" (versão prototipo-v1) são o caso planejado, com a saída esperada.</p>"
              f"{tab}")
     return doc("A", "Testes e resultados por versão",
-               "Fontes: docs/fase3/04_plano_testes_e_baseline.csv (59 linhas, gerado por tests/gerar_plano_04.py) e "
+               "Fontes: docs/fase3/04_plano_testes_e_baseline.csv (80 linhas, gerado por tests/gerar_plano_04.py) e "
                "docs/fase3/04_rubrica_avaliacao.md", corpo)
 
 

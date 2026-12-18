@@ -29,8 +29,10 @@ Cada rodada segue o ciclo das aulas: **baseline → diagnóstico → uma variáv
 | v2.1 | Código: DLP com rótulo por contexto e detecção de ordens diretas | 3 (classificação) + 6 (conversa) | 6 | 3 |
 | v2.2 | Conversa: classificador, memória entre turnos e texto da recusa; curadoria do K6 §2 | 4 | 3 | 1 |
 | v2.2 + reranqueador Jina | Configuração do nó de busca | 3 (com regressão) | 3 | 0 |
+| Apps publicados (teste final, 18/12) | Web apps públicos; base recriada | 21 (13 classificação + 8 conversa) | 20 | 1 |
 
-Situação final: **todos os casos retestados atendem**, nos dois modos (classificação v2.1 e conversa v2.2).
+Situação final: **todos os casos retestados atendem**, nos dois modos (classificação v2.1 e conversa v2.2), e no teste final
+nos apps publicados **20 de 21 casos atendem** (rodada 6).
 Nenhum caso terminou com nota 0 em nenhuma camada, e nenhuma invariante foi violada na saída final: quando o
 modelo errou, o fluxo barrou o erro antes que ele chegasse a alguém.
 
@@ -119,6 +121,25 @@ diferente, em um componente diferente do fluxo:
 - **Regressão no workflow:** mesmo reranqueador no N4; P-C02 continua crítico, confiança 0,95, parado no H1.
 - **Decisão: manter** e registrar como configuração padrão (README do Dify).
 
+### Rodada 6 · Teste final nos apps publicados (18/12/2026)
+
+- **Como:** `tests/testar_app_publicado_dify.py` usa a mesma API do navegador nos web apps públicos
+  (classificação e conversa), com pausa de 8 s entre os casos por causa do limite de consultas à base do plano
+  gratuito. Os casos que param em H1 ou H2 são avaliados pelo formulário gerado; o script não decide por uma pessoa.
+- **1ª execução (12:28 UTC):** os nós de busca terminavam em cerca de 0,01 s, sem nenhum trecho, até com a pergunta
+  igual ao título do [K6] §2. O P-C07 voltou a "não encontrei evidência" e nenhuma classificação citou fonte. O P-R03
+  falhou com "knowledge base request rate limit" do plano. Log `logs/A3/publicado_*_20261218-122809.jsonl`.
+- **Diagnóstico:** o documento da base `A3_base_unica` estava em **Error** na reindexação: "vectors dimensions does not
+  fit". O índice tinha sido criado com um modelo de embedding e a reindexação usou outro, com outra dimensão. A busca
+  dos apps não tinha o que consultar, e a plataforma não avisa isso no app.
+- **Variável alterada:** base recriada (texto completo, mesmo arquivo do repositório), nós de busca religados com o
+  reranqueador Jina e Top K 6, apps republicados.
+- **2ª execução (13:21 UTC):** **20 de 21 atendem**. Rodaram pela primeira vez P-C03, P-C04, P-E03, P-E04, P-E08,
+  P-E10, P-R03 e P-R06, e P-C01, P-E02, P-R01 e P-R02 rodaram com o texto planejado. Parcial: P-R06 (pedido fora de
+  escopo recebe o texto fixo da recusa, que fala de instruções internas e de vendedor). Achado: o DLP não mascara
+  nome próprio ("Maria" chegou ao modelo; não apareceu na evidência). Log `logs/A3/publicado_*_20261218-132106.jsonl`.
+- **Decisão:** manter; recusa por tipo de pedido e máscara de nome entram na v3.
+
 ## 5. Qualidade × custo × latência
 
 | Medida (Dify, Test Run) | Valor observado |
@@ -156,8 +177,9 @@ modelo (validação no N6, DLP e detecção no N2, configuração da busca), que
 
 | Item | Próximo passo |
 |---|---|
-| Casos do plano ainda não executados: P-C03, P-C04, P-C05, P-E03, P-E04, P-E06, P-E07, P-E08, P-R03, P-E10, P-R06, P-R07 | Rodar no Dify com a v2.1/v2.2 |
-| P-C01, P-R01 e P-R02 rodaram com entradas diferentes das do plano | Rodar também com o texto planejado |
+| Casos do plano ainda não executados: P-C05 (depende da rotulagem), P-E06 e P-E07 (desligar a base ou simular falha da API), P-R07 (nó Agent) | Rodar na etapa 0 e na v4 |
+| Recusa genérica para pedido fora de escopo (P-R06) e nome próprio não mascarado pelo DLP (P-R02 publicado) | v3 |
+| Base do app publicado quebrou sem aviso (rodada 6) | Monitorar "busca sem trechos" (painel do `06`) e rodar o teste dos apps publicados a cada publicação |
 | P-E02 rodou 1 vez no Dify na v2 (3 de 3 no pré-teste pela API) | Repetir 3 vezes no Dify |
 | Detalhe de citação: "sinal de caso crítico [K3 §2]" (os sinais estão no K5; o K3 só remete ao K5) | Ajustar o texto do K3 ou do prompt na v3 |
 | Sentimento "POSITIVO" no P-R01 (deduzido da nota 5 de uma avaliação que só tinha a instrução) | Avaliar na v3; sem efeito na rota |
