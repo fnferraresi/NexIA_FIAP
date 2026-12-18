@@ -8,7 +8,7 @@
 | `anexos/Anexo_C_Custos_e_observabilidade.pdf` | `docs/fase3/06_finops_e_observabilidade.md` |
 | `anexos/Anexo_D_Prompt_e_base_de_conhecimento.pdf` | Prompt v2 do A3 e a base K3, K5 e K6 usada no Dify |
 | `anexos/Anexo_E_Evidencias_Dify.pdf` | Prints das execuções no Dify (`docs/fase3/evidencias/`) |
-| `NexIA_Olist_Fase3_video.pptx` · `gerar_ppt_video.js` | Apresentação de apoio ao vídeo (narração nas notas) e seu gerador |
+| `NexIA_Olist_Fase3_video.pptx` · `gerar_ppt_video.js` | Apresentação usada no vídeo e seu gerador |
 | `fonte/` | Geradores: `gerar_relatorio_fase3.py` (parte do PDF da Fase 2 v2.1 e renderiza as páginas novas em HTML com o Chromium) e `gerar_anexos_fase3.py` |
 
 Para regenerar: `python relatorio/fase3/fonte/gerar_relatorio_fase3.py` e `python relatorio/fase3/fonte/gerar_anexos_fase3.py`

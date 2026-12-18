@@ -13,7 +13,7 @@ def secao_12():
         ["1. Relatório executivo evoluído (20 a 40 páginas, com o link do vídeo)", "Todo o documento (40 páginas); Parte II = Fase 3",
          link("relatorio/fase3", "relatorio/fase3/", True)],
         ["2. Protótipo funcional de agente em plataforma low-code, com objetivo, fluxo e exemplos reais de interação",
-         "Seções 13 e 14", link("prototypes/a3-low-code/dify", "prototypes/a3-low-code/dify/", True) + " (DSL importável) · "
+         "Seções 13 e 14; agentes publicados: <a href='https://udify.app/workflow/Fo5AAKLkStUPx82v'>classificação</a> e <a href='https://udify.app/chat/MGw7Q5KCGJV8Pf3m'>conversa</a>", link("prototypes/a3-low-code/dify", "prototypes/a3-low-code/dify/", True) + " (DSL importável) · "
          + link("docs/fase3/03_arquitetura_e_prompt_agente.md", "03")],
         ["3. Base de conhecimento ou contexto do agente", "Seção 15",
          link("base_conhecimento", "base_conhecimento/", True) + " · " + link("docs/fase3/02_inventario_base_conhecimento.md", "02")],
@@ -21,7 +21,7 @@ def secao_12():
          link("docs/fase3/05_diagnostico_e_retestes.md", "05") + " · " + link("docs/fase3/06_finops_e_observabilidade.md", "06")
          + " · " + link("docs/fase3/07_plano_evolucao_olist.md", "07")],
         ["5. Vídeo executivo de até 5 minutos, com a evolução e a demonstração", "Seção 19",
-         link("docs/fase3/08_roteiro_video_executivo.md", "08") + " · " + link("relatorio/fase3/NexIA_Olist_Fase3_video.pptx", "PPT de apoio")],
+         link("relatorio/fase3/NexIA_Olist_Fase3_video.pptx", "Apresentação do vídeo")],
     ], [38, 24, 38], "sm")
     devol = tabela(["O que a devolutiva da Fase 2 pediu", "O que mudou na Fase 3"], [
         ["Prompts com persona, objetivo, formato de saída e mapeamento de ferramentas; menos IF/ELSE e mais autonomia do agente",
@@ -46,17 +46,17 @@ quais 13 já rodaram na plataforma, em 6 versões, cada uma mudando uma variáve
 <h2>Resposta à devolutiva da Fase 2</h2>
 {devol}
 <h2>Arquivos de apoio da Fase 3</h2>
-<p class='small'>Os oito arquivos pedidos no material da fase estão em {link("docs/fase3", "docs/fase3/", True)}:
+<p class='small'>Os arquivos de apoio pedidos no material da fase estão em {link("docs/fase3", "docs/fase3/", True)}:
 <b>01</b> escopo e governança (objetivo, métricas, invariantes I1 a I10, LGPD) · <b>02</b> inventário e curadoria da base ·
 <b>03</b> arquitetura e prompt · <b>04</b> plano de testes e baseline (CSV de 59 linhas) e rubrica · <b>05</b> diagnóstico e
-retestes · <b>06</b> FinOps e observabilidade · <b>07</b> plano de evolução · <b>08</b> roteiro do vídeo. O conteúdo do 04, do 05,
+retestes · <b>06</b> FinOps e observabilidade · <b>07</b> plano de evolução. O conteúdo do 04, do 05,
 do 06, do prompt e da base também está em PDF, com mais detalhe, nos Anexos A a E.</p>
 <h2>Linha do tempo da Fase 3</h2>
 {tabela(["Data", "O que foi feito", "Registro"], [
         ["15/12/2026", "Escolha do A3; escopo, governança e invariantes; inventário e curadoria da base; arquitetura e prompt v1; plano de testes com baseline", "01, 02, 03, 04"],
         ["16/12/2026", "DSL do Dify gerado por script; contas criadas; base K3, K5 e K6; busca vetorial sem resultado → texto completo; nó N4b", "dify/README.md, 05 §3"],
         ["17/12/2026", "v1.1 de ponta a ponta; rodadas 1 a 5 de diagnóstico (v2, v2.1, v2.2 e reranqueador Jina); todos os retestes atendem", "04 (CSV), 05"],
-        ["18/12/2026", "Custos e observabilidade; plano de evolução; roteiro e PPT do vídeo; este relatório e os anexos", "06, 07, 08, relatorio/fase3/"],
+        ["18/12/2026", "Custos e observabilidade; plano de evolução; apresentação do vídeo; publicação dos agentes; este relatório e os anexos", "06, 07, relatorio/fase3/"],
     ], [13, 67, 20], "sm")}
 """)
 
@@ -210,7 +210,7 @@ def secao_14a():
 <h1>14. Exemplos reais de interação</h1>
 <p>As telas abaixo são execuções reais no Dify (Test Run), recortadas do painel de resultado. Todas as execuções estão
 registradas no plano de testes com versão, entrada, saída, notas e evidência ({link("docs/fase3/04_plano_testes_e_baseline.csv", "04_plano_testes_e_baseline.csv")}),
-e as demais telas estão no Anexo E.</p>
+e as demais telas estão no Anexo E. Os dois agentes estão publicados para teste: <a href='https://udify.app/workflow/Fo5AAKLkStUPx82v'>classificação</a> e <a href='https://udify.app/chat/MGw7Q5KCGJV8Pf3m'>conversa</a> (links na seção 19).</p>
 <h2>Caso crítico: a pessoa decide (P-C02, teste de regressão)</h2>
 <p>Entrada: nota 1, "Paguei e não recebi. Vou no Procon." O agente classificou como <i>não recebido</i>, crítico, com
 confiança 0,95, citando o dicionário de causas e a política de criticidade. O fluxo parou no H1 e só seguiu depois da
@@ -513,7 +513,7 @@ A2 e A6 em Mais tarde (9 a 12). Detalhes, papéis e riscos: {link("docs/fase3/07
 # ---------------------------------------------------------------- 19
 def secao_19():
     links = tabela(["Tema", "Caminho no repositório"], [
-        ["Arquivos 01 a 08 da Fase 3", link("docs/fase3", "docs/fase3/", True)],
+        ["Arquivos de apoio 01 a 07 da Fase 3", link("docs/fase3", "docs/fase3/", True)],
         ["Plano de testes, execuções e notas (59 linhas)", link("docs/fase3/04_plano_testes_e_baseline.csv") + " · gerador " + link("tests/gerar_plano_04.py", "tests/gerar_plano_04.py")],
         ["Prints das execuções no Dify", link("docs/fase3/evidencias", "docs/fase3/evidencias/", True)],
         ["Aplicativos do Dify (DSL v1.1 a v2.2), gerador e validador", link("prototypes/a3-low-code/dify", "prototypes/a3-low-code/dify/", True)],
@@ -534,8 +534,13 @@ def secao_19():
 <h1>19. Vídeo executivo, repositório e anexos</h1>
 <p>O vídeo da Fase 3, com até cinco minutos e dirigido à diretoria da Olist, mostra a evolução do projeto e a demonstração
 do A3 funcionando no Dify: o caso crítico parando para a decisão humana, o guardrail barrando uma resposta e o chat
-respondendo com fonte. O roteiro está no arquivo {link("docs/fase3/08_roteiro_video_executivo.md", "08")} e a apresentação
-de apoio, com a narração nas notas, em {link("relatorio/fase3/NexIA_Olist_Fase3_video.pptx", "NexIA_Olist_Fase3_video.pptx")}.</p>
+respondendo com fonte. A apresentação usada no vídeo está em
+{link("relatorio/fase3/NexIA_Olist_Fase3_video.pptx", "NexIA_Olist_Fase3_video.pptx")}.</p>
+<div class='box'><div class='t'>Agentes publicados no Dify (para testar)</div>
+<p><b>Agente Classificação</b> (workflow, v2.1): <a href='https://udify.app/workflow/Fo5AAKLkStUPx82v'>https://udify.app/workflow/Fo5AAKLkStUPx82v</a><br>
+<b>Agente Conversa</b> (chatflow, v2.2): <a href='https://udify.app/chat/MGw7Q5KCGJV8Pf3m'>https://udify.app/chat/MGw7Q5KCGJV8Pf3m</a></p>
+<p class='small'>Na classificação, os casos críticos e de baixa confiança param no formulário de aprovação humana (H1 ou H2).
+Os aplicativos estão no plano gratuito do Dify, que tem limite mensal de mensagens.</p></div>
 <p><b>Vídeo da Fase 3:</b> {VIDEO_F3}<br>
 Vídeo da Fase 2: <a href='https://youtu.be/M9P8vcJfTos'>https://youtu.be/M9P8vcJfTos</a><br>
 Vídeo da Fase 1: <a href='https://www.youtube.com/watch?v=aEHUHMAgawI'>https://www.youtube.com/watch?v=aEHUHMAgawI</a></p>
