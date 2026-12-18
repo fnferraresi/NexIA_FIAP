@@ -87,7 +87,7 @@ O texto completo está em `prototypes/a3-low-code/prompt_a3_v1.md`. Resumo:
 
 Tabela completa e justificativas em `prompt_a3_v1.md`. Destaques:
 
-- **Modelo:** Claude Haiku 5.5, que teve as mesmas métricas do Opus 5.5 na bateria do A3 a cerca de 1/40 do custo.
+- **Modelo:** Claude Haiku 5.5, que teve as mesmas métricas do Opus 5.5 na bateria do A3 a cerca de 1/35 do custo.
 - **Temperature:** não é enviada. O Haiku 5.5 recusa valores diferentes do padrão, então a consistência vem
   da saída estruturada com esquema, do esforço baixo e dos exemplos recuperados. É um achado para a avaliação
   crítica: a recomendação genérica de "temperatura baixa" não se aplica a todos os modelos atuais.

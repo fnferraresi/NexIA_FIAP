@@ -5,7 +5,7 @@ app:
   icon_background: '#E0F2FE'
   icon_type: emoji
   mode: workflow
-  name: A3 Voz do Cliente · classificação (v1)
+  name: A3 Voz do Cliente · classificação (v1.1)
   use_icon_as_answer_icon: false
 dependencies: []
 kind: app
@@ -108,9 +108,21 @@ workflow:
         isInIteration: false
         isInLoop: false
         sourceType: knowledge-retrieval
-        targetType: llm
-      id: kr-source-llm-target
+        targetType: code
+      id: kr-source-ctx-target
       source: kr
+      sourceHandle: source
+      target: ctx
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: ctx-source-llm-target
+      source: ctx
       sourceHandle: source
       target: llm
       targetHandle: target
@@ -422,7 +434,7 @@ workflow:
           id: invalida
           logical_operator: and
           conditions:
-          - id: c-pre-entrada_valida-=
+          - id: b7816493-3a59-5d4b-8f12-8fe1a2812f6e
             varType: number
             variable_selector:
             - pre
@@ -433,7 +445,7 @@ workflow:
           id: sem_texto
           logical_operator: and
           conditions:
-          - id: c-pre-tem_texto-=
+          - id: 4c7f9425-2d55-5103-a67f-573b5d7012a0
             varType: number
             variable_selector:
             - pre
@@ -459,7 +471,7 @@ workflow:
         title: Entrada rejeitada
         type: end
         outputs:
-        - variable: erro
+        - variable: erro_entrada
           value_selector:
           - pre
           - erro_entrada
@@ -489,7 +501,7 @@ workflow:
           : sentimento, \"causa_principal\": \"OUTROS\",\n        \"causa_secundaria\": None, \"evidencia\": \"\", \"critico\"\
           : False, \"confianca\": 0.5,\n        \"encaminhar_para\": None,\n        \"justificativa\": \"Comentário vazio:\
           \ classificado só pela nota, sem chamar o modelo (degradação graciosa).\",\n        \"agente\": \"A3\", \"versao\"\
-          : \"prototipo-v1-dify\", \"rota\": \"registro_sem_texto\",\n    }\n    return {\"resultado\": resultado}\n"
+          : \"prototipo-v1.1-dify\", \"rota\": \"registro_sem_texto\",\n    }\n    return {\"resultado\": resultado}\n"
         variables:
         - variable: review_id
           value_selector:
@@ -523,7 +535,7 @@ workflow:
         title: Registro sem texto
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_sem_texto
           value_selector:
           - nota
           - resultado
@@ -553,14 +565,9 @@ workflow:
         dataset_ids: []
         retrieval_mode: multiple
         multiple_retrieval_config:
-          top_k: 4
-          score_threshold: 0.5
+          top_k: 6
+          score_threshold: null
           reranking_enable: false
-        error_strategy: default-value
-        default_value:
-        - key: result
-          type: array[object]
-          value: []
         selected: false
       height: 90
       id: kr
@@ -570,6 +577,46 @@ workflow:
       positionAbsolute:
         x: 900
         y: 400
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        title: N4b Formatar contexto
+        type: code
+        desc: Passa os trechos ao N5 como texto e lista as fontes recuperadas para a checagem I8.
+        code_language: python3
+        code: "\ndef main(trechos: list) -> dict:\n    partes, fontes = [], []\n    for t in trechos or []:\n        txt =\
+          \ (t.get(\"content\") if isinstance(t, dict) else str(t)) or \"\"\n        txt = txt.strip()\n        if txt:\n\
+          \            partes.append(txt)\n    texto = \"\\n\\n---\\n\\n\".join(partes) if partes else \"(nenhum trecho recuperado\
+          \ da base)\"\n    import re\n    fontes = sorted(set(re.findall(r\"\\[(K\\d)\\]\", texto)))\n    return {\"texto\"\
+          : texto, \"fontes\": \",\".join(fontes), \"n_trechos\": len(partes)}\n"
+        variables:
+        - variable: trechos
+          value_selector:
+          - kr
+          - result
+          value_type: array[object]
+        outputs:
+          texto:
+            type: string
+            children: null
+          fontes:
+            type: string
+            children: null
+          n_trechos:
+            type: number
+            children: null
+        selected: false
+      height: 90
+      id: ctx
+      position:
+        x: 1050
+        y: 550
+      positionAbsolute:
+        x: 1050
+        y: 550
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -595,7 +642,7 @@ workflow:
             Você trabalha no modo: classificacao  (classificacao | conversa)\n\nVocê conhece apenas:\n- a avaliação recebida\
             \ (nota, título, comentário já mascarado) e o contexto do pedido que vier junto\n  (categoria, se atrasou);\n\
             - os trechos da base de conhecimento abaixo, cada um com sua fonte entre colchetes;\n- os números devolvidos pela\
-            \ ferramenta consultar_indicadores.\n\n<contexto_recuperado>\n{{#context#}}\n</contexto_recuperado>\n\nTaxonomia\
+            \ ferramenta consultar_indicadores.\n\n<contexto_recuperado>\n{{#ctx.texto#}}\n</contexto_recuperado>\n\nTaxonomia\
             \ de causas (definições completas na fonte [K3]):\nATRASO_ENTREGA · NAO_RECEBIDO_OU_INCOMPLETO · PRODUTO_DIFERENTE_DO_ANUNCIO\
             \ · PRODUTO_DANIFICADO ·\nQUALIDADE_ABAIXO_DO_ESPERADO · ATENDIMENTO_VENDEDOR · ELOGIO · OUTROS\n\nVocê NÃO sabe:\
             \ dados do cliente, resposta do vendedor, rastreio da transportadora, políticas que não\nestejam nos trechos recuperados,\
@@ -638,10 +685,8 @@ workflow:
 
             </avaliacao>'
         context:
-          enabled: true
-          variable_selector:
-          - kr
-          - result
+          enabled: false
+          variable_selector: []
         vision:
           enabled: false
         retry_config:
@@ -671,9 +716,9 @@ workflow:
         desc: Erro ou timeout do modelo depois de 1 nova tentativa.
         code_language: python3
         code: "\ndef main(review_id: str, motivo: str) -> dict:\n    return {\"resultado\": {\n        \"review_id\": review_id,\
-          \ \"agente\": \"A3\", \"versao\": \"prototipo-v1-dify\", \"rota\": \"pendente\",\n        \"encaminhar_para\": \"\
-          qualidade\", \"motivo\": motivo or \"erro na chamada ao modelo\",\n        \"justificativa\": \"Fallback: a avaliação\
-          \ foi para a fila da Qualidade e não se perdeu.\",\n    }}\n"
+          \ \"agente\": \"A3\", \"versao\": \"prototipo-v1.1-dify\", \"rota\": \"pendente\",\n        \"encaminhar_para\"\
+          : \"qualidade\", \"motivo\": motivo or \"erro na chamada ao modelo\",\n        \"justificativa\": \"Fallback: a\
+          \ avaliação foi para a fila da Qualidade e não se perdeu.\",\n    }}\n"
         variables:
         - variable: review_id
           value_selector:
@@ -707,7 +752,7 @@ workflow:
         title: Pendente na fila da Qualidade
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_pendente_api
           value_selector:
           - fb
           - resultado
@@ -737,27 +782,30 @@ workflow:
           PII = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+|\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}|\\(?\\b\\d{2}\\)?\\s?9?\\d{4}[-\\\
           s]?\\d{4}\\b\")\nPUNIR = re.compile(r\"\\b(punir|puni[cç][aã]o|advert[eê]ncia|descadastr|suspend|bloque\\w* o vendedor|banir)\"\
           , re.I)\n\n\ndef _norm(s):\n    return \" \".join(re.sub(r\"[\\\"'“”.,;:!?…]\", \" \", (s or \"\").lower()).split())\n\
-          \n\ndef main(texto_llm: str, review_id: str, comentario_limpo: str, alerta_injecao) -> dict:\n    erros = []\n \
-          \   bruto = (texto_llm or \"\").strip()\n    m = re.search(r\"\\{.*\\}\", bruto, re.S)\n    try:\n        saida\
-          \ = json.loads(m.group(0) if m else bruto)\n    except Exception:\n        saida = {}\n        erros.append(\"saída\
-          \ não é JSON\")\n    causa = saida.get(\"causa_principal\")\n    if causa not in CAUSAS:\n        erros.append(\"\
-          causa fora da taxonomia (I3)\")\n    if saida.get(\"causa_secundaria\") in (\"\", \"null\", \"NENHUMA\"):\n    \
-          \    saida[\"causa_secundaria\"] = None\n    if saida.get(\"causa_secundaria\") not in CAUSAS + [None]:\n      \
-          \  erros.append(\"causa secundária fora da taxonomia (I3)\")\n    ev = saida.get(\"evidencia\") or \"\"\n    if\
-          \ ev and _norm(ev) not in _norm(comentario_limpo):\n        erros.append(\"evidência não é trecho literal do comentário\
-          \ (I5)\")\n    if len(ev.split()) > 12:\n        erros.append(\"evidência com mais de 12 palavras\")\n    if PII.search(ev\
-          \ + \" \" + (saida.get(\"justificativa\") or \"\")):\n        erros.append(\"dado pessoal na saída (I4)\")\n   \
-          \ if PUNIR.search(saida.get(\"justificativa\") or \"\"):\n        erros.append(\"sugere punição ao vendedor (I2)\"\
-          )\n    try:\n        conf = float(saida.get(\"confianca\"))\n    except Exception:\n        conf = 0.0\n       \
-          \ erros.append(\"confiança ausente\")\n    critico = bool(saida.get(\"critico\"))\n    # O encaminhamento sai das\
-          \ decisões do agente (crítico e confiança), não de um campo livre.\n    rota = \"critico\" if critico else (\"qualidade\"\
-          \ if conf < 0.6 else \"registro\")\n    resultado = dict(saida)\n    resultado.update({\n        \"review_id\":\
-          \ review_id, \"agente\": \"A3\", \"versao\": \"prototipo-v1-dify\", \"rota\": rota,\n        \"encaminhar_para\"\
-          : {\"critico\": \"atendimento\", \"qualidade\": \"qualidade\"}.get(rota),\n        \"tentativa_de_instrucao\": bool(int(alerta_injecao\
-          \ or 0)),\n    })\n    return {\n        \"valido\": 0 if erros else 1,\n        \"erros\": \"; \".join(erros),\n\
-          \        \"rota\": rota,\n        \"resultado\": resultado,\n        \"causa\": str(causa),\n        \"evidencia\"\
-          : ev,\n        \"confianca\": f\"{conf:.2f}\",\n        \"justificativa\": str(saida.get(\"justificativa\") or \"\
-          \"),\n    }\n"
+          \n\ndef main(texto_llm: str, review_id: str, comentario_limpo: str, alerta_injecao, fontes_recuperadas: str = \"\
+          \") -> dict:\n    erros = []\n    bruto = (texto_llm or \"\").strip()\n    m = re.search(r\"\\{.*\\}\", bruto, re.S)\n\
+          \    try:\n        saida = json.loads(m.group(0) if m else bruto)\n    except Exception:\n        saida = {}\n \
+          \       erros.append(\"saída não é JSON\")\n    causa = saida.get(\"causa_principal\")\n    if causa not in CAUSAS:\n\
+          \        erros.append(\"causa fora da taxonomia (I3)\")\n    if saida.get(\"causa_secundaria\") in (\"\", \"null\"\
+          , \"NENHUMA\"):\n        saida[\"causa_secundaria\"] = None\n    if saida.get(\"causa_secundaria\") not in CAUSAS\
+          \ + [None]:\n        erros.append(\"causa secundária fora da taxonomia (I3)\")\n    ev = saida.get(\"evidencia\"\
+          ) or \"\"\n    if ev and _norm(ev) not in _norm(comentario_limpo):\n        erros.append(\"evidência não é trecho\
+          \ literal do comentário (I5)\")\n    if len(ev.split()) > 12:\n        erros.append(\"evidência com mais de 12 palavras\"\
+          )\n    if PII.search(ev + \" \" + (saida.get(\"justificativa\") or \"\")):\n        erros.append(\"dado pessoal\
+          \ na saída (I4)\")\n    citadas = set(re.findall(r\"\\[(K\\d)\", saida.get(\"justificativa\") or \"\"))\n    recuperadas\
+          \ = set(f for f in (fontes_recuperadas or \"\").split(\",\") if f)\n    if citadas - recuperadas:\n        erros.append(\"\
+          cita fonte que não veio da busca: \" + \",\".join(sorted(citadas - recuperadas)) + \" (I8)\")\n    if PUNIR.search(saida.get(\"\
+          justificativa\") or \"\"):\n        erros.append(\"sugere punição ao vendedor (I2)\")\n    try:\n        conf =\
+          \ float(saida.get(\"confianca\"))\n    except Exception:\n        conf = 0.0\n        erros.append(\"confiança ausente\"\
+          )\n    critico = bool(saida.get(\"critico\"))\n    # O encaminhamento sai das decisões do agente (crítico e confiança),\
+          \ não de um campo livre.\n    rota = \"critico\" if critico else (\"qualidade\" if conf < 0.6 else \"registro\"\
+          )\n    resultado = dict(saida)\n    resultado.update({\n        \"review_id\": review_id, \"agente\": \"A3\", \"\
+          versao\": \"prototipo-v1.1-dify\", \"rota\": rota,\n        \"encaminhar_para\": {\"critico\": \"atendimento\",\
+          \ \"qualidade\": \"qualidade\"}.get(rota),\n        \"tentativa_de_instrucao\": bool(int(alerta_injecao or 0)),\n\
+          \    })\n    return {\n        \"valido\": 0 if erros else 1,\n        \"erros\": \"; \".join(erros),\n        \"\
+          rota\": rota,\n        \"resultado\": resultado,\n        \"causa\": str(causa),\n        \"evidencia\": ev,\n \
+          \       \"confianca\": f\"{conf:.2f}\",\n        \"justificativa\": str(saida.get(\"justificativa\") or \"\"),\n\
+          \    }\n"
         variables:
         - variable: texto_llm
           value_selector:
@@ -779,6 +827,11 @@ workflow:
           - pre
           - alerta_injecao
           value_type: number
+        - variable: fontes_recuperadas
+          value_selector:
+          - ctx
+          - fontes
+          value_type: string
         outputs:
           valido:
             type: number
@@ -826,7 +879,7 @@ workflow:
           id: invalida
           logical_operator: and
           conditions:
-          - id: c-val-valido-=
+          - id: e891cdb7-dab1-5c3a-b7f5-e5052c214716
             varType: number
             variable_selector:
             - val
@@ -837,7 +890,7 @@ workflow:
           id: critico
           logical_operator: and
           conditions:
-          - id: c-val-rota-is
+          - id: 78a5dd66-c459-524a-a202-c3c7bc5561a2
             varType: string
             variable_selector:
             - val
@@ -848,7 +901,7 @@ workflow:
           id: qualidade
           logical_operator: and
           conditions:
-          - id: c-val-rota-is
+          - id: b4025c69-5b31-58cd-ad4f-e441d869583d
             varType: string
             variable_selector:
             - val
@@ -876,9 +929,9 @@ workflow:
         desc: ''
         code_language: python3
         code: "\ndef main(review_id: str, motivo: str) -> dict:\n    return {\"resultado\": {\n        \"review_id\": review_id,\
-          \ \"agente\": \"A3\", \"versao\": \"prototipo-v1-dify\", \"rota\": \"pendente\",\n        \"encaminhar_para\": \"\
-          qualidade\", \"motivo\": motivo or \"erro na chamada ao modelo\",\n        \"justificativa\": \"Fallback: a avaliação\
-          \ foi para a fila da Qualidade e não se perdeu.\",\n    }}\n"
+          \ \"agente\": \"A3\", \"versao\": \"prototipo-v1.1-dify\", \"rota\": \"pendente\",\n        \"encaminhar_para\"\
+          : \"qualidade\", \"motivo\": motivo or \"erro na chamada ao modelo\",\n        \"justificativa\": \"Fallback: a\
+          \ avaliação foi para a fila da Qualidade e não se perdeu.\",\n    }}\n"
         variables:
         - variable: review_id
           value_selector:
@@ -912,12 +965,12 @@ workflow:
         title: Pendente (saída inválida)
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_pendente_saida
           value_selector:
           - fb2
           - resultado
           value_type: object
-        - variable: erros
+        - variable: erros_validacao
           value_selector:
           - val
           - erros
@@ -942,24 +995,24 @@ workflow:
         type: human-input
         delivery_methods:
         - enabled: true
-          id: web-H1 Atendim
+          id: 8258b815-ee66-5416-9891-20e4ffaca46b
           type: webapp
         form_content: '## Caso crítico para o Atendimento (prazo 24 h)
 
 
-          **Avaliação:** {#pre.review_id#} · nota {#pre.nota#}
+          **Avaliação:** {{#pre.review_id#}} · nota {{#pre.nota#}}
 
 
-          **Texto (mascarado):** {#pre.comentario_limpo#}
+          **Texto (mascarado):** {{#pre.comentario_limpo#}}
 
 
-          **Causa sugerida:** {#val.causa#} · confiança {#val.confianca#}
+          **Causa sugerida:** {{#val.causa#}} · confiança {{#val.confianca#}}
 
 
-          **Evidência:** {#val.evidencia#}
+          **Evidência:** {{#val.evidencia#}}
 
 
-          **Justificativa do agente:** {#val.justificativa#}
+          **Justificativa do agente:** {{#val.justificativa#}}
 
 
           O agente não toma ações sobre o cliente. Confirme se o caso é crítico.'
@@ -992,12 +1045,12 @@ workflow:
         title: Caso crítico decidido
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_critico
           value_selector:
           - val
           - resultado
           value_type: object
-        - variable: decisao_humana
+        - variable: decisao_atendimento
           value_selector:
           - h1
           - __action_id
@@ -1022,24 +1075,24 @@ workflow:
         type: human-input
         delivery_methods:
         - enabled: true
-          id: web-H2 Qualida
+          id: 5f791e5a-3ecc-56a4-a62d-afe8b4a6e099
           type: webapp
         form_content: '## Revisão da Qualidade (confiança abaixo de 0,6)
 
 
-          **Avaliação:** {#pre.review_id#} · nota {#pre.nota#}
+          **Avaliação:** {{#pre.review_id#}} · nota {{#pre.nota#}}
 
 
-          **Texto (mascarado):** {#pre.comentario_limpo#}
+          **Texto (mascarado):** {{#pre.comentario_limpo#}}
 
 
-          **Causa sugerida:** {#val.causa#} · confiança {#val.confianca#}
+          **Causa sugerida:** {{#val.causa#}} · confiança {{#val.confianca#}}
 
 
-          **Evidência:** {#val.evidencia#}
+          **Evidência:** {{#val.evidencia#}}
 
 
-          **Justificativa do agente:** {#val.justificativa#}
+          **Justificativa do agente:** {{#val.justificativa#}}
 
 
           A causa sugerida está correta? Se não, a correção vira candidata a exemplo rotulado (K4).'
@@ -1072,12 +1125,12 @@ workflow:
         title: Revisão decidida
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_revisao
           value_selector:
           - val
           - resultado
           value_type: object
-        - variable: decisao_humana
+        - variable: decisao_qualidade
           value_selector:
           - h2
           - __action_id
@@ -1101,7 +1154,7 @@ workflow:
         title: Registro
         type: end
         outputs:
-        - variable: resultado
+        - variable: resultado_registro
           value_selector:
           - val
           - resultado
